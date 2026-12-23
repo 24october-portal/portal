@@ -111,6 +111,14 @@ footer.admin a{color:#8d9099;font-size:13px;text-decoration:none;border-bottom:1
 .stat-list b{color:var(--ink)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .switch input{width:auto;transform:scale(1.3)}
+.video-cta{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(20,40,75,.18);text-align:right}
+.video-cta .ico{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#20180a;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto;padding-right:2px}
+.video-cta small{display:block;font-weight:600;font-size:12px;color:#c9d6ea;margin-top:2px}
+.vmodal{position:fixed;inset:0;background:rgba(6,12,24,.93);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.vmodal.on{display:flex}
+.vmodal .vbox{position:relative;width:100%;max-width:430px}
+.vmodal video{width:100%;height:auto;max-height:78vh;border-radius:14px;background:#000;display:block;object-fit:contain}
+.vmodal .vx{position:absolute;top:-48px;left:0;background:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;color:#14284b;cursor:pointer}
 @media print{
   @page{size:A4;margin:8mm}
   html,body{background:#fff}
@@ -227,6 +235,9 @@ function viewHome(msg){
   const out=el("div",null,msg?`<div class="err">${esc(msg)}</div>`:"");
   card.append(box,out);
   app.appendChild(card);
+  const vbtn=el("button","video-cta no-print",'<span class="ico">&#9654;</span><span>شوف الفيديو<small>شرح البوابة فى دقيقة ونص</small></span>');
+  vbtn.onclick=()=>{if(window.openPortalVideo)window.openPortalVideo();};
+  app.appendChild(vbtn);
 
   $("#nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nameBtn").click();});
   $("#nameBtn").onclick=async()=>{
@@ -641,6 +652,23 @@ $("#adminLink").onclick=async e=>{
       navigator.serviceWorker.addEventListener("controllerchange",()=>{ /* new worker took over */ });
     }catch(e){}
   }
+})();
+</script>
+<div class="vmodal" id="vmodal">
+ <div class="vbox">
+  <button class="vx" id="vclose">إغلاق</button>
+  <video id="vplayer" controls playsinline preload="none" poster="portal-video-poster.png">
+   <source src="portal-video.mp4" type="video/mp4">
+  </video>
+ </div>
+</div>
+<script>
+(function(){
+ var m=document.getElementById('vmodal'),v=document.getElementById('vplayer');
+ window.openPortalVideo=function(){m.classList.add('on');try{v.currentTime=0;v.play();}catch(e){}};
+ function close(){m.classList.remove('on');try{v.pause();}catch(e){}}
+ document.getElementById('vclose').onclick=close;
+ m.addEventListener('click',function(e){if(e.target===m)close();});
 })();
 </script>
 </body>
