@@ -1,4 +1,4 @@
-const CACHE='portal-v32';
+const CACHE='portal-v33';
 const ASSETS=['./','./index.html','./data.json','./manifest.json','./icon-192.png','./icon-512.png','./favicon-32.png','./apple-touch-icon.png','./portal-video-poster.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{}));});
 self.addEventListener('activate',e=>{
