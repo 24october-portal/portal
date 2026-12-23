@@ -3,8 +3,7 @@
  "school": "مدرسة ٢٤ أكتوبر الإعدادية الرسمية لغات",
  "term": "امتحانات الفصل الدراسى الأول ٢٠٢٦ / ٢٠٢٧",
  "settings": {
-  "allowNameSearch": true,
-  "adminPin": "2468"
+  "allowNameSearch": true
  },
  "schedule": {
   "1": [
