@@ -1,0 +1,26 @@
+{
+  "name": "٢٤ أكتوبر الرسمية ع لغات — بوابة الطلاب",
+  "short_name": "٢٤ أكتوبر الرسمية ع لغات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f2ec",
+  "theme_color": "#14284b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "description": "بوابة الطلاب — امتحانات الفصل الدراسى الأول ٢٠٢٦ / ٢٠٢٧"
+}
