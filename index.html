@@ -58,6 +58,7 @@ button.primary:active{transform:translateY(1px)}
 button.ghost{width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:600;color:var(--navy);cursor:pointer}
 .err{background:#fdecea;border:1px solid #f3b6ae;color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin-top:8px}
+.save-hint{font-size:12.5px;line-height:1.7;color:var(--muted);text-align:center;margin:10px 2px 0}
 .result-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fbfaf6;cursor:pointer}
 .result-item b{font-size:16px}
 .result-item span{font-size:13px;color:var(--muted)}
@@ -495,7 +496,8 @@ function viewStudent(st){
   <button class="primary no-print" id="backBtn">بحث جديد</button>
   <button class="ghost no-print" id="saveBtn">احفظ الكارت صورة (PNG)</button>
   <button class="ghost no-print" id="pdfBtn">احفظ الكارت PDF</button>
-  <button class="ghost no-print" id="printBtn">طباعة الجدول</button>`;
+  <button class="ghost no-print" id="printBtn">طباعة الجدول</button>
+  <div class="hint save-hint no-print">لو بتنزّل من فيسبوك أو واتساب والملف مش بينزل: دوس ⋮ فوق واختار «فتح في المتصفح»، أو دوس مطوّلاً على صورة الكارت واختار «تنزيل الصورة».</div>`;
   card.innerHTML=html;
   app.appendChild(card);
   $("#backBtn").onclick=()=>viewHome();
