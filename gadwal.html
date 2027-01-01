@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>جدولى — جدول الحصص</title>
+<meta name="theme-color" content="#123a63">
+<style>
+:root{
+  --paper:#fbf8f3;
+  --ink:#1c1a16;
+  --soft:#6f6a60;
+  --line:#e7e0d4;
+  --teal:#0d6b5f;
+  --teal-l:#e4f1ee;
+  --clay:#c0522a;
+  --clay-l:#fbeae3;
+  --gold:#b07d1a;
+  --gold-l:#fbf1dc;
+  --ok:#2f7d4f;
+  --bad:#a3271c;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:"Segoe UI","Cairo",Tahoma,-apple-system,Arial,sans-serif;font-size:15px;line-height:1.6}
+body{padding-bottom:24px}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.2px}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:inherit}
+.muted{color:var(--soft);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.mt{margin-top:10px}
+
+/* الترويسة العلوية الخفيفة */
+.top{padding:18px 18px 6px;display:flex;align-items:flex-start;gap:10px}
+.top .name{font-size:19px;font-weight:800;line-height:1.25}
+.top .sub{font-size:12.5px;color:var(--soft);margin-top:2px}
+.back{border:0;background:#fff;border-radius:14px;width:40px;height:40px;font-size:19px;color:var(--teal);
+  box-shadow:0 1px 3px rgba(28,26,22,.10);flex:0 0 auto}
+
+main{padding:6px 16px 30px;max-width:880px;margin:0 auto}
+
+/* شاشة البداية: مربعات كبيرة */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.tile{background:#fff;border:0;border-radius:var(--r);padding:16px 14px;text-align:right;
+  box-shadow:0 1px 2px rgba(28,26,22,.06),0 8px 20px -14px rgba(28,26,22,.35);
+  display:flex;flex-direction:column;gap:6px;min-height:96px;justify-content:space-between}
+.tile .g{font-size:22px;line-height:1;color:var(--teal)}
+.tile .t{font-size:16px;font-weight:800}
+.tile .s{font-size:12px;color:var(--soft)}
+.tile.wide{grid-column:1 / -1;background:linear-gradient(160deg,#0d6b5f,#0a5a50);color:#fff;min-height:120px}
+.tile.wide .g,.tile.wide .s{color:rgba(255,255,255,.85)}
+.tile.clay{background:var(--clay-l)} .tile.clay .g{color:var(--clay)}
+.tile.gold{background:var(--gold-l)} .tile.gold .g{color:var(--gold)}
+.tile.teal{background:var(--teal-l)}
+
+/* بطاقات محتوى */
+.block{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(28,26,22,.05)}
+.block h3{font-size:15px;margin-bottom:4px}
+
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:11px 15px;font-weight:700}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost{background:#f6f2ea}
+.btn.dgr{background:var(--clay-l);border-color:#f0cbbb;color:var(--clay)}
+.btn.wide{width:100%;display:block;text-align:center}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:11px}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#3d3931}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.auto{background:var(--teal-l);border-color:#c7e3dd;color:var(--teal)}
+
+.seg{display:flex;gap:6px;margin:4px 0 10px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;padding:10px;border-radius:14px;font-weight:800;color:#5b564c}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:#fff;border-radius:14px;padding:9px 4px;text-align:center;box-shadow:0 1px 2px rgba(28,26,22,.05)}
+.stat b{display:block;font-size:19px}
+.stat small{color:var(--soft);font-size:11px}
+.stat.bad b{color:var(--bad)} .stat.gold b{color:var(--gold)} .stat.ok b{color:var(--ok)}
+
+/* الجدول */
+.ttwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:var(--r);
+  box-shadow:0 1px 2px rgba(28,26,22,.05)}
+table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;table-layout:fixed}
+table.tt th,table.tt td{padding:6px 4px;text-align:center;vertical-align:middle}
+table.tt thead th{font-size:12px;color:var(--soft);font-weight:800;padding-top:10px}
+table.tt thead th small{display:block;font-weight:600;font-size:10px}
+table.tt th.day{font-weight:800;font-size:12.5px;width:54px;background:#faf6ee;border-radius:0}
+table.tt td.cell{height:58px;cursor:pointer;border-top:1px solid #f1ece2}
+table.tt td.cell .s{font-weight:800;font-size:12px;line-height:1.2}
+table.tt td.cell .t{font-size:10px;color:var(--soft);line-height:1.2;margin-top:3px}
+table.tt td.cell.pin{background:var(--gold-l)}
+table.tt td.cell.pin{box-shadow:inset 3px 0 0 var(--gold)}
+table.tt tr.brk th,table.tt tr.brk td{background:#f8f5ee;color:var(--soft);font-size:11px}
+
+/* بيانات */
+.f{display:block;font-size:12px;color:var(--soft);margin:10px 0 4px}
+.i{width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff}
+.srow{display:grid;grid-template-columns:26px 1fr 64px 38px;gap:7px;align-items:center;margin-bottom:8px}
+.srow .n{width:58px;text-align:center}
+.srow .x{border:1px solid #f0cbbb;background:var(--clay-l);color:var(--clay);border-radius:11px;padding:8px 0}
+.tcard{background:#fdfbf7;border-radius:14px;padding:12px;margin-bottom:10px}
+
+/* شيت سفلى */
+.sheet{position:fixed;inset:0;background:rgba(28,26,22,.42);z-index:60;display:flex;align-items:flex-end}
+.sheet .in{background:#fff;width:100%;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px 24px;position:relative}
+.sheet h3{font-size:16px}
+.sheet .x{position:absolute;left:14px;top:14px;border:0;background:#f2ede3;border-radius:50%;width:34px;height:34px;font-size:15px}
+
+#toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(16px);background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.22s;z-index:90;max-width:88%;text-align:center}
+#toast.on{opacity:1;transform:translateX(50%) translateY(0)}
+
+/* الطباعة */
+#printArea{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  .top,.noprint,main{display:none !important}
+  #printArea{display:block}
+  @page{size:A4 landscape;margin:8mm}
+  .psheet{page-break-after:always}
+  .psheet:last-child{page-break-after:auto}
+  .psheet h2{font-size:15pt;margin:0 0 2mm}
+  .psheet .psub{font-size:9pt;color:#555;margin-bottom:3mm}
+  table.ptab{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.ptab th,table.ptab td{border:1px solid #999;padding:1.6mm;text-align:center;font-size:8.5pt}
+  table.ptab th{background:#eef2f8}
+  table.ptab td b{display:block;font-size:9pt}
+  table.ptab td small{color:#444;font-size:7.5pt}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+var SEED = {"v": 2, "school": {"name": "24 أكتوبر الرسمية الإعدادية لغات ", "year": "٢٠٢٦ / ٢٠٢٧", "principal": "جيهان على طه", "admin": "شمال "}, "days": [{"id": "sat", "name": "السبت", "on": false}, {"id": "sun", "name": "الأحد", "on": true}, {"id": "mon", "name": "الاثنين", "on": true}, {"id": "tue", "name": "الثلاثاء", "on": true}, {"id": "wed", "name": "الأربعاء", "on": true}, {"id": "thu", "name": "الخميس", "on": true}, {"id": "fri", "name": "الجمعة", "on": false}], "periods": [{"s": "08:00", "e": "08:35", "brk": false}, {"s": "08:35", "e": "09:10", "brk": false}, {"s": "09:10", "e": "09:45", "brk": false}, {"s": "09:45", "e": "10:20", "brk": false}, {"s": "10:20", "e": "10:45", "brk": true}, {"s": "10:45", "e": "11:15", "brk": false}, {"s": "11:15", "e": "11:45", "brk": false}, {"s": "11:45", "e": "12:15", "brk": false}, {"s": "12:15", "e": "12:45", "brk": false}, {"s": "12:45", "e": "13:15", "brk": false}], "dayLen": {"sat": 8, "sun": 9, "mon": 9, "tue": 8, "wed": 8, "thu": 8, "fri": 0}, "classes": [{"id": "cvzdhavw", "name": "1A"}, {"id": "cmc9grvw", "name": "1B"}, {"id": "c900mcvw", "name": "1C"}, {"id": "cf5te5vw", "name": "1D"}, {"id": "cs36uhvw", "name": "1E"}, {"id": "c58dpavw", "name": "1F"}, {"id": "c2mkrtvw", "name": "1G"}, {"id": "cbz2fv6r", "name": "2A"}, {"id": "cgiuxz6r", "name": "2B"}, {"id": "cxpeyb6r", "name": "2C"}, {"id": "ct68d76r", "name": "2D"}, {"id": "c9f5ke6r", "name": "2E"}, {"id": "c4s4356r", "name": "2F"}, {"id": "cp4oxp6r", "name": "2G"}], "subjects": [{"id": "swh423t2", "name": "لغة عربية", "per": 8, "color": "#1e4b8f", "split": false}, {"id": "snnz7l6u", "name": "Math", "per": 6, "color": "#b3261e", "split": false}, {"id": "s2b4juvp", "name": "Science", "per": 4, "color": "#17794a", "split": false}, {"id": "s9l2w5k6", "name": "دراسات اجتماعية", "per": 4, "color": "#a86a00", "split": false}, {"id": "szk5qs39", "name": "English", "per": 9, "color": "#6a1b9a", "split": false}, {"id": "s36jndxz", "name": "تربية دينية", "per": 3, "color": "#00695c", "split": false}, {"id": "suyiz36f", "name": "لغة ثانية (فرنساوى/ألمانى)", "per": 2, "color": "#c2185b", "split": true}, {"id": "sakrl2do", "name": "ICT", "per": 1, "color": "#2f6bbd", "split": false}, {"id": "s93d6i4g", "name": "مجالات", "per": 1, "color": "#8d6e63", "split": false}, {"id": "sd9u47xh", "name": "ريادة فصول", "per": 1, "color": "#9e6b00", "split": false}, {"id": "sqpetzzh", "name": "تربية فنية", "per": 1, "color": "#1e4b8f", "split": false}, {"id": "sgziv5po", "name": "تربية رياضية", "per": 1, "color": "#00838f", "split": false}, {"id": "s69eumqv", "name": "نشاط", "per": 1, "color": "#b3261e", "split": false}], "teachers": [{"id": "t52tism8", "name": "عمرو عيد", "sub": "snnz7l6u", "classes": ["cvzdhavw", "cmc9grvw"], "maxWeek": 13}, {"id": "trxa5xei", "name": "صفوت صلاح", "sub": "snnz7l6u", "classes": ["c900mcvw", "cf5te5vw", "cs36uhvw"], "maxWeek": 18}, {"id": "tbh37nnd", "name": "محمد نجاح", "sub": "snnz7l6u", "classes": ["c58dpavw", "c2mkrtvw", "cbz2fv6r"], "maxWeek": 19}, {"id": "tg3zqor0", "name": "رامى ابراهيم", "sub": "snnz7l6u", "classes": ["cgiuxz6r", "cxpeyb6r", "ct68d76r"], "maxWeek": 18}, {"id": "t07s7v4k", "name": "محمد يوسف", "sub": "snnz7l6u", "classes": ["c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 18}, {"id": "t6nsg926", "name": "رويدا", "sub": "s2b4juvp", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw"], "maxWeek": 0}, {"id": "tm9p7szx", "name": "نصر الله", "sub": "s2b4juvp", "classes": ["c58dpavw", "c2mkrtvw", "cbz2fv6r"], "maxWeek": 24}, {"id": "t52aunps", "name": "رانيا على", "sub": "s2b4juvp", "classes": ["cgiuxz6r", "cxpeyb6r", "ct68d76r"], "maxWeek": 24}, {"id": "t39cwodk", "name": "مروة حامد", "sub": "s2b4juvp", "classes": ["c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 18}, {"id": "tplyi6jj", "name": "هالة حلمى", "sub": "szk5qs39", "classes": ["cvzdhavw", "cmc9grvw"], "maxWeek": 24}, {"id": "teqbqlot", "name": "أميرة السيد", "sub": "szk5qs39", "classes": ["c900mcvw", "cf5te5vw"], "maxWeek": 24}, {"id": "t2vwgauw", "name": "أشرف سمير", "sub": "szk5qs39", "classes": ["cs36uhvw", "c58dpavw"], "maxWeek": 24}, {"id": "tmfzr0z6", "name": "مصطفى محمد", "sub": "szk5qs39", "classes": ["c2mkrtvw", "cbz2fv6r"], "maxWeek": 24}, {"id": "thtlxf4h", "name": "رنا مجدى", "sub": "szk5qs39", "classes": ["cgiuxz6r", "cxpeyb6r"], "maxWeek": 24}, {"id": "t4j0oa9c", "name": "ميار", "sub": "szk5qs39", "classes": ["ct68d76r", "c9f5ke6r"], "maxWeek": 24}, {"id": "ti3f79eg", "name": "مروة", "sub": "szk5qs39", "classes": ["c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "tcyygykf", "name": "طلعت اسماعيل", "sub": "s9l2w5k6", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw"], "maxWeek": 24}, {"id": "t7ie3zos", "name": "دعاء سعد", "sub": "s9l2w5k6", "classes": ["cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r"], "maxWeek": 24}, {"id": "t6ukk0ut", "name": "نجوى عبد المجيد", "sub": "s9l2w5k6", "classes": ["cgiuxz6r", "cxpeyb6r", "ct68d76r"], "maxWeek": 24}, {"id": "toma6p18", "name": "انجى", "sub": "s9l2w5k6", "classes": ["c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "ti15eq6k", "name": "صفاء سعيد", "sub": "swh423t2", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw"], "maxWeek": 24}, {"id": "trklxbbv", "name": "محمود هاشم", "sub": "swh423t2", "classes": ["cf5te5vw", "cs36uhvw", "c58dpavw"], "maxWeek": 24}, {"id": "tfxo4vgm", "name": "محمد عبد السلام", "sub": "swh423t2", "classes": ["c2mkrtvw", "cbz2fv6r", "cgiuxz6r"], "maxWeek": 24}, {"id": "tuw6ycmd", "name": "محمد سعد", "sub": "swh423t2", "classes": ["cxpeyb6r", "ct68d76r", "c9f5ke6r"], "maxWeek": 24}, {"id": "tugdq2rp", "name": "رشا احمد", "sub": "swh423t2", "classes": ["c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "t4zbr4wr", "name": "ياسمين", "sub": "s36jndxz", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw"], "maxWeek": 24}, {"id": "t6z63124", "name": "خالد العدوى", "sub": "s36jndxz", "classes": ["c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r"], "maxWeek": 24}, {"id": "t0kueo7m", "name": "سمر سالم", "sub": "s36jndxz", "classes": ["ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "tcp8rgdf", "name": "انتصار عزت", "sub": "sd9u47xh", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "th6nulio", "name": "عبير مصطفى", "sub": "suyiz36f", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw"], "maxWeek": 24}, {"id": "tpijieo3", "name": "مها فوزى", "sub": "suyiz36f", "classes": ["c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r"], "maxWeek": 24}, {"id": "ta220xt4", "name": "أميرة جمال", "sub": "suyiz36f", "classes": ["ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "trxb7gyk", "name": "محمود صلاح", "sub": "suyiz36f", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 28}, {"id": "tiqmry3v", "name": "أسماء مهدى", "sub": "sakrl2do", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "tkgdru9l", "name": "هويدا ابراهيم", "sub": "sqpetzzh", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "t7z4jhew", "name": "تامر حسن", "sub": "sgziv5po", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw"], "maxWeek": 24}, {"id": "tp37ojjr", "name": "سارة على", "sub": "sgziv5po", "classes": ["cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "tg1uwjge", "name": "هالة سيد", "sub": "s93d6i4g", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw"], "maxWeek": 24}, {"id": "t7c7lpz2", "name": "نهلة", "sub": "s93d6i4g", "classes": ["cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}, {"id": "tv7ec8xp", "name": "رانيا", "sub": "s69eumqv", "classes": ["cvzdhavw", "cmc9grvw", "c900mcvw", "cf5te5vw", "cs36uhvw", "c58dpavw", "c2mkrtvw", "cbz2fv6r", "cgiuxz6r", "cxpeyb6r", "ct68d76r", "c9f5ke6r", "c4s4356r", "cp4oxp6r"], "maxWeek": 24}], "grid": {"ct68d76r": {"sun|6": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "wed|5": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "sun|1": {"s": "szk5qs39", "t": "t4j0oa9c"}, "thu|0": {"s": "snnz7l6u", "t": "tg3zqor0"}, "tue|0": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|1": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|1": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|3": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|3": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "tue|5": {"s": "szk5qs39", "t": "t4j0oa9c"}, "tue|2": {"s": "swh423t2", "t": "tuw6ycmd"}, "thu|1": {"s": "szk5qs39", "t": "t4j0oa9c"}, "mon|2": {"s": "szk5qs39", "t": "t4j0oa9c"}, "thu|2": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|2": {"s": "szk5qs39", "t": "t4j0oa9c"}, "thu|3": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|2": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "thu|5": {"s": "sakrl2do", "t": "tiqmry3v"}, "sun|5": {"s": "szk5qs39", "t": "t4j0oa9c"}, "wed|6": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|7": {"s": "szk5qs39", "t": "t4j0oa9c"}, "mon|3": {"s": "snnz7l6u", "t": "tg3zqor0"}, "sun|8": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|6": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|5": {"s": "s2b4juvp", "t": "t52aunps"}, "tue|3": {"s": "swh423t2", "t": "tuw6ycmd"}, "thu|6": {"s": "s69eumqv", "t": "tv7ec8xp"}, "thu|7": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|7": {"s": "sqpetzzh", "t": "tkgdru9l"}, "thu|8": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|8": {"s": "szk5qs39", "t": "t4j0oa9c"}, "wed|7": {"s": "s36jndxz", "t": "t0kueo7m"}, "tue|6": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "wed|0": {"s": "szk5qs39", "t": "t4j0oa9c"}, "sun|0": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "wed|8": {"s": "s2b4juvp", "t": "t52aunps"}, "sun|9": {"s": "s36jndxz", "t": "t0kueo7m"}, "tue|7": {"s": "s2b4juvp", "t": "t52aunps"}, "mon|0": {"s": "s2b4juvp", "t": "t52aunps"}, "tue|1": {"s": "s36jndxz", "t": "t0kueo7m"}, "mon|9": {"s": "sgziv5po", "t": "tp37ojjr"}, "tue|8": {"s": "s93d6i4g", "t": "t7c7lpz2"}}, "cp4oxp6r": {"sun|5": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "thu|6": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "sun|1": {"s": "szk5qs39", "t": "ti3f79eg"}, "thu|1": {"s": "snnz7l6u", "t": "t07s7v4k"}, "wed|0": {"s": "szk5qs39", "t": "ti3f79eg"}, "sun|2": {"s": "swh423t2", "t": "tugdq2rp"}, "mon|0": {"s": "swh423t2", "t": "tugdq2rp"}, "mon|1": {"s": "s2b4juvp", "t": "t39cwodk"}, "thu|2": {"s": "swh423t2", "t": "tugdq2rp"}, "wed|1": {"s": "swh423t2", "t": "tugdq2rp"}, "wed|2": {"s": "s69eumqv", "t": "tv7ec8xp"}, "tue|1": {"s": "szk5qs39", "t": "ti3f79eg"}, "mon|3": {"s": "szk5qs39", "t": "ti3f79eg"}, "thu|5": {"s": "swh423t2", "t": "tugdq2rp"}, "wed|3": {"s": "swh423t2", "t": "tugdq2rp"}, "sun|3": {"s": "snnz7l6u", "t": "t07s7v4k"}, "sun|6": {"s": "szk5qs39", "t": "ti3f79eg"}, "wed|5": {"s": "szk5qs39", "t": "ti3f79eg"}, "sun|7": {"s": "swh423t2", "t": "tugdq2rp"}, "mon|2": {"s": "s36jndxz", "t": "t0kueo7m"}, "mon|6": {"s": "szk5qs39", "t": "ti3f79eg"}, "wed|7": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "tue|2": {"s": "snnz7l6u", "t": "t07s7v4k"}, "thu|3": {"s": "snnz7l6u", "t": "t07s7v4k"}, "thu|7": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|5": {"s": "sqpetzzh", "t": "tkgdru9l"}, "mon|7": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|8": {"s": "swh423t2", "t": "tugdq2rp"}, "wed|6": {"s": "sakrl2do", "t": "tiqmry3v"}, "wed|8": {"s": "szk5qs39", "t": "ti3f79eg"}, "mon|9": {"s": "s2b4juvp", "t": "t39cwodk"}, "sun|8": {"s": "s36jndxz", "t": "t0kueo7m"}, "thu|8": {"s": "s9l2w5k6", "t": "toma6p18"}, "tue|3": {"s": "s9l2w5k6", "t": "toma6p18"}, "tue|5": {"s": "s36jndxz", "t": "t0kueo7m"}, "tue|6": {"s": "s2b4juvp", "t": "t39cwodk"}, "thu|0": {"s": "szk5qs39", "t": "ti3f79eg"}, "sun|0": {"s": "s2b4juvp", "t": "t39cwodk"}, "tue|7": {"s": "s93d6i4g", "t": "t7c7lpz2"}, "tue|8": {"s": "sgziv5po", "t": "tp37ojjr"}, "tue|0": {"s": "s9l2w5k6", "t": "toma6p18"}, "sun|9": {"s": "s9l2w5k6", "t": "toma6p18"}}, "cmc9grvw": {"sun|0": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|0": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|1": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "tue|0": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|1": {"s": "s2b4juvp", "t": "t6nsg926"}, "wed|1": {"s": "szk5qs39", "t": "tplyi6jj"}, "tue|2": {"s": "s36jndxz", "t": "t4zbr4wr"}, "thu|3": {"s": "s36jndxz", "t": "t4zbr4wr"}, "sun|3": {"s": "swh423t2", "t": "ti15eq6k"}, "wed|3": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|2": {"s": "swh423t2", "t": "ti15eq6k"}, "tue|3": {"s": "szk5qs39", "t": "tplyi6jj"}, "thu|2": {"s": "s9l2w5k6", "t": "tcyygykf"}, "wed|5": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|0": {"s": "s9l2w5k6", "t": "tcyygykf"}, "thu|5": {"s": "s9l2w5k6", "t": "tcyygykf"}, "sun|5": {"s": "szk5qs39", "t": "tplyi6jj"}, "wed|2": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|5": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|7": {"s": "sakrl2do", "t": "tiqmry3v"}, "thu|7": {"s": "szk5qs39", "t": "tplyi6jj"}, "mon|2": {"s": "szk5qs39", "t": "tplyi6jj"}, "wed|7": {"s": "s2b4juvp", "t": "t6nsg926"}, "wed|6": {"s": "swh423t2", "t": "ti15eq6k"}, "thu|8": {"s": "swh423t2", "t": "ti15eq6k"}, "mon|3": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|6": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|6": {"s": "s69eumqv", "t": "tv7ec8xp"}, "mon|5": {"s": "swh423t2", "t": "ti15eq6k"}, "tue|8": {"s": "szk5qs39", "t": "tplyi6jj"}, "tue|7": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|8": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|9": {"s": "sqpetzzh", "t": "tkgdru9l"}, "mon|6": {"s": "s36jndxz", "t": "t4zbr4wr"}, "wed|8": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|7": {"s": "snnz7l6u", "t": "t52tism8"}, "thu|6": {"s": "snnz7l6u", "t": "t52tism8"}, "tue|1": {"s": "snnz7l6u", "t": "t52tism8"}, "wed|0": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|8": {"s": "s93d6i4g", "t": "tg1uwjge"}, "mon|1": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|9": {"s": "sgziv5po", "t": "t7z4jhew"}}, "c58dpavw": {"sun|2": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "thu|5": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "sun|1": {"s": "snnz7l6u", "t": "tbh37nnd"}, "wed|0": {"s": "snnz7l6u", "t": "tbh37nnd"}, "tue|0": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|1": {"s": "szk5qs39", "t": "t2vwgauw"}, "wed|2": {"s": "s36jndxz", "t": "t6z63124"}, "tue|2": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|3": {"s": "szk5qs39", "t": "t2vwgauw"}, "sun|5": {"s": "swh423t2", "t": "trklxbbv"}, "sun|3": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "thu|1": {"s": "szk5qs39", "t": "t2vwgauw"}, "thu|3": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "sun|6": {"s": "szk5qs39", "t": "t2vwgauw"}, "mon|2": {"s": "swh423t2", "t": "trklxbbv"}, "mon|5": {"s": "swh423t2", "t": "trklxbbv"}, "wed|3": {"s": "szk5qs39", "t": "t2vwgauw"}, "sun|7": {"s": "snnz7l6u", "t": "tbh37nnd"}, "thu|2": {"s": "swh423t2", "t": "trklxbbv"}, "sun|8": {"s": "szk5qs39", "t": "t2vwgauw"}, "thu|6": {"s": "swh423t2", "t": "trklxbbv"}, "tue|1": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "tue|3": {"s": "s2b4juvp", "t": "tm9p7szx"}, "wed|5": {"s": "szk5qs39", "t": "t2vwgauw"}, "mon|6": {"s": "szk5qs39", "t": "t2vwgauw"}, "tue|5": {"s": "sqpetzzh", "t": "tkgdru9l"}, "mon|7": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "wed|6": {"s": "swh423t2", "t": "trklxbbv"}, "thu|7": {"s": "szk5qs39", "t": "t2vwgauw"}, "tue|6": {"s": "s36jndxz", "t": "t6z63124"}, "mon|8": {"s": "swh423t2", "t": "trklxbbv"}, "sun|9": {"s": "s36jndxz", "t": "t6z63124"}, "tue|8": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "mon|9": {"s": "s69eumqv", "t": "tv7ec8xp"}, "wed|7": {"s": "sakrl2do", "t": "tiqmry3v"}, "wed|8": {"s": "snnz7l6u", "t": "tbh37nnd"}, "thu|8": {"s": "s2b4juvp", "t": "tm9p7szx"}, "tue|7": {"s": "s2b4juvp", "t": "tm9p7szx"}, "wed|1": {"s": "s2b4juvp", "t": "tm9p7szx"}, "mon|0": {"s": "swh423t2", "t": "trklxbbv"}, "thu|0": {"s": "s93d6i4g", "t": "tg1uwjge"}, "sun|0": {"s": "sgziv5po", "t": "t7z4jhew"}}, "cvzdhavw": {"sun|3": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|2": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "wed|0": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|2": {"s": "szk5qs39", "t": "tplyi6jj"}, "mon|1": {"s": "szk5qs39", "t": "tplyi6jj"}, "wed|2": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|3": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|5": {"s": "swh423t2", "t": "ti15eq6k"}, "thu|5": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|5": {"s": "swh423t2", "t": "ti15eq6k"}, "tue|1": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|2": {"s": "swh423t2", "t": "ti15eq6k"}, "wed|1": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|6": {"s": "szk5qs39", "t": "tplyi6jj"}, "tue|2": {"s": "s9l2w5k6", "t": "tcyygykf"}, "wed|3": {"s": "s2b4juvp", "t": "t6nsg926"}, "mon|5": {"s": "snnz7l6u", "t": "t52tism8"}, "thu|1": {"s": "swh423t2", "t": "ti15eq6k"}, "thu|3": {"s": "swh423t2", "t": "ti15eq6k"}, "wed|6": {"s": "szk5qs39", "t": "tplyi6jj"}, "tue|6": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|7": {"s": "szk5qs39", "t": "tplyi6jj"}, "sun|8": {"s": "szk5qs39", "t": "tplyi6jj"}, "mon|6": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "wed|7": {"s": "snnz7l6u", "t": "t52tism8"}, "thu|6": {"s": "s36jndxz", "t": "t4zbr4wr"}, "tue|3": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|7": {"s": "s69eumqv", "t": "tv7ec8xp"}, "thu|7": {"s": "s9l2w5k6", "t": "tcyygykf"}, "wed|5": {"s": "s36jndxz", "t": "t4zbr4wr"}, "wed|8": {"s": "sakrl2do", "t": "tiqmry3v"}, "sun|7": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|1": {"s": "sqpetzzh", "t": "tkgdru9l"}, "thu|8": {"s": "szk5qs39", "t": "tplyi6jj"}, "tue|8": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|8": {"s": "snnz7l6u", "t": "t52tism8"}, "tue|0": {"s": "snnz7l6u", "t": "t52tism8"}, "mon|0": {"s": "s36jndxz", "t": "t4zbr4wr"}, "thu|0": {"s": "s2b4juvp", "t": "t6nsg926"}, "mon|9": {"s": "s93d6i4g", "t": "tg1uwjge"}, "sun|0": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|9": {"s": "sgziv5po", "t": "t7z4jhew"}}, "cf5te5vw": {"sun|1": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|3": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|1": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|1": {"s": "swh423t2", "t": "trklxbbv"}, "tue|1": {"s": "szk5qs39", "t": "teqbqlot"}, "sun|3": {"s": "szk5qs39", "t": "teqbqlot"}, "tue|3": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|3": {"s": "szk5qs39", "t": "teqbqlot"}, "thu|5": {"s": "snnz7l6u", "t": "trxa5xei"}, "sun|6": {"s": "swh423t2", "t": "trklxbbv"}, "mon|0": {"s": "snnz7l6u", "t": "trxa5xei"}, "sun|5": {"s": "snnz7l6u", "t": "trxa5xei"}, "tue|0": {"s": "s2b4juvp", "t": "t6nsg926"}, "wed|0": {"s": "szk5qs39", "t": "teqbqlot"}, "mon|1": {"s": "swh423t2", "t": "trklxbbv"}, "mon|2": {"s": "szk5qs39", "t": "teqbqlot"}, "tue|2": {"s": "snnz7l6u", "t": "trxa5xei"}, "tue|5": {"s": "swh423t2", "t": "trklxbbv"}, "tue|6": {"s": "sgziv5po", "t": "t7z4jhew"}, "tue|7": {"s": "s36jndxz", "t": "t4zbr4wr"}, "mon|5": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|6": {"s": "s9l2w5k6", "t": "tcyygykf"}, "thu|2": {"s": "s2b4juvp", "t": "t6nsg926"}, "thu|6": {"s": "szk5qs39", "t": "teqbqlot"}, "wed|5": {"s": "s2b4juvp", "t": "t6nsg926"}, "thu|7": {"s": "swh423t2", "t": "trklxbbv"}, "wed|7": {"s": "s69eumqv", "t": "tv7ec8xp"}, "wed|6": {"s": "s9l2w5k6", "t": "tcyygykf"}, "sun|7": {"s": "szk5qs39", "t": "teqbqlot"}, "tue|8": {"s": "szk5qs39", "t": "teqbqlot"}, "mon|7": {"s": "szk5qs39", "t": "teqbqlot"}, "sun|8": {"s": "s2b4juvp", "t": "t6nsg926"}, "wed|2": {"s": "swh423t2", "t": "trklxbbv"}, "wed|8": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|8": {"s": "s36jndxz", "t": "t4zbr4wr"}, "thu|8": {"s": "s36jndxz", "t": "t4zbr4wr"}, "mon|9": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "mon|3": {"s": "sakrl2do", "t": "tiqmry3v"}, "sun|2": {"s": "sqpetzzh", "t": "tkgdru9l"}, "thu|0": {"s": "swh423t2", "t": "trklxbbv"}, "sun|0": {"s": "swh423t2", "t": "trklxbbv"}, "sun|9": {"s": "s93d6i4g", "t": "tg1uwjge"}}, "c4s4356r": {"sun|8": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "wed|2": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "tue|0": {"s": "swh423t2", "t": "tugdq2rp"}, "thu|0": {"s": "snnz7l6u", "t": "t07s7v4k"}, "wed|1": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|0": {"s": "snnz7l6u", "t": "t07s7v4k"}, "sun|1": {"s": "swh423t2", "t": "tugdq2rp"}, "sun|2": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|1": {"s": "swh423t2", "t": "tugdq2rp"}, "sun|3": {"s": "swh423t2", "t": "tugdq2rp"}, "sun|5": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|2": {"s": "szk5qs39", "t": "ti3f79eg"}, "mon|3": {"s": "s9l2w5k6", "t": "toma6p18"}, "tue|1": {"s": "sakrl2do", "t": "tiqmry3v"}, "tue|2": {"s": "swh423t2", "t": "tugdq2rp"}, "tue|3": {"s": "szk5qs39", "t": "ti3f79eg"}, "wed|3": {"s": "szk5qs39", "t": "ti3f79eg"}, "mon|5": {"s": "snnz7l6u", "t": "t07s7v4k"}, "sun|6": {"s": "swh423t2", "t": "tugdq2rp"}, "thu|1": {"s": "sqpetzzh", "t": "tkgdru9l"}, "tue|5": {"s": "swh423t2", "t": "tugdq2rp"}, "mon|7": {"s": "szk5qs39", "t": "ti3f79eg"}, "tue|7": {"s": "szk5qs39", "t": "ti3f79eg"}, "wed|6": {"s": "swh423t2", "t": "tugdq2rp"}, "sun|9": {"s": "szk5qs39", "t": "ti3f79eg"}, "wed|5": {"s": "s36jndxz", "t": "t0kueo7m"}, "thu|2": {"s": "s69eumqv", "t": "tv7ec8xp"}, "thu|3": {"s": "szk5qs39", "t": "ti3f79eg"}, "thu|5": {"s": "szk5qs39", "t": "ti3f79eg"}, "thu|6": {"s": "s9l2w5k6", "t": "toma6p18"}, "wed|7": {"s": "s9l2w5k6", "t": "toma6p18"}, "thu|7": {"s": "s2b4juvp", "t": "t39cwodk"}, "mon|6": {"s": "s2b4juvp", "t": "t39cwodk"}, "mon|8": {"s": "szk5qs39", "t": "ti3f79eg"}, "tue|8": {"s": "s2b4juvp", "t": "t39cwodk"}, "sun|7": {"s": "s2b4juvp", "t": "t39cwodk"}, "mon|9": {"s": "s36jndxz", "t": "t0kueo7m"}, "thu|8": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "tue|6": {"s": "s9l2w5k6", "t": "toma6p18"}, "wed|0": {"s": "s36jndxz", "t": "t0kueo7m"}, "wed|8": {"s": "s93d6i4g", "t": "t7c7lpz2"}, "sun|0": {"s": "sgziv5po", "t": "tp37ojjr"}}, "cgiuxz6r": {"tue|0": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "thu|7": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "thu|1": {"s": "s36jndxz", "t": "t6z63124"}, "tue|1": {"s": "szk5qs39", "t": "thtlxf4h"}, "sun|0": {"s": "szk5qs39", "t": "thtlxf4h"}, "wed|0": {"s": "szk5qs39", "t": "thtlxf4h"}, "wed|2": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|2": {"s": "snnz7l6u", "t": "tg3zqor0"}, "thu|3": {"s": "szk5qs39", "t": "thtlxf4h"}, "tue|6": {"s": "swh423t2", "t": "tfxo4vgm"}, "mon|0": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|1": {"s": "swh423t2", "t": "tfxo4vgm"}, "tue|2": {"s": "sakrl2do", "t": "tiqmry3v"}, "mon|2": {"s": "swh423t2", "t": "tfxo4vgm"}, "tue|5": {"s": "snnz7l6u", "t": "tg3zqor0"}, "tue|7": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|2": {"s": "szk5qs39", "t": "thtlxf4h"}, "thu|6": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "sun|1": {"s": "s2b4juvp", "t": "t52aunps"}, "sun|5": {"s": "snnz7l6u", "t": "tg3zqor0"}, "wed|3": {"s": "snnz7l6u", "t": "tg3zqor0"}, "thu|5": {"s": "snnz7l6u", "t": "tg3zqor0"}, "wed|1": {"s": "swh423t2", "t": "tfxo4vgm"}, "wed|5": {"s": "s36jndxz", "t": "t6z63124"}, "sun|7": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|6": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "wed|6": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|3": {"s": "szk5qs39", "t": "thtlxf4h"}, "wed|7": {"s": "szk5qs39", "t": "thtlxf4h"}, "mon|5": {"s": "s36jndxz", "t": "t6z63124"}, "mon|6": {"s": "sqpetzzh", "t": "tkgdru9l"}, "tue|8": {"s": "s69eumqv", "t": "tv7ec8xp"}, "wed|8": {"s": "swh423t2", "t": "tfxo4vgm"}, "mon|7": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|8": {"s": "szk5qs39", "t": "thtlxf4h"}, "sun|9": {"s": "s2b4juvp", "t": "t52aunps"}, "sun|8": {"s": "szk5qs39", "t": "thtlxf4h"}, "tue|3": {"s": "s2b4juvp", "t": "t52aunps"}, "thu|0": {"s": "s2b4juvp", "t": "t52aunps"}, "thu|8": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|9": {"s": "s93d6i4g", "t": "t7c7lpz2"}, "sun|3": {"s": "sgziv5po", "t": "tp37ojjr"}}, "cs36uhvw": {"tue|1": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "wed|6": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "mon|0": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "thu|0": {"s": "s36jndxz", "t": "t4zbr4wr"}, "sun|0": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "thu|2": {"s": "s36jndxz", "t": "t4zbr4wr"}, "mon|2": {"s": "szk5qs39", "t": "t2vwgauw"}, "sun|2": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|5": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "tue|5": {"s": "szk5qs39", "t": "t2vwgauw"}, "wed|2": {"s": "szk5qs39", "t": "t2vwgauw"}, "tue|2": {"s": "s2b4juvp", "t": "t6nsg926"}, "sun|3": {"s": "szk5qs39", "t": "t2vwgauw"}, "thu|1": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "tue|3": {"s": "swh423t2", "t": "trklxbbv"}, "wed|3": {"s": "swh423t2", "t": "trklxbbv"}, "thu|3": {"s": "snnz7l6u", "t": "trxa5xei"}, "thu|5": {"s": "swh423t2", "t": "trklxbbv"}, "thu|7": {"s": "s36jndxz", "t": "t4zbr4wr"}, "thu|8": {"s": "s69eumqv", "t": "tv7ec8xp"}, "sun|5": {"s": "sgziv5po", "t": "t7z4jhew"}, "sun|6": {"s": "s93d6i4g", "t": "tg1uwjge"}, "mon|3": {"s": "swh423t2", "t": "trklxbbv"}, "sun|8": {"s": "swh423t2", "t": "trklxbbv"}, "tue|7": {"s": "swh423t2", "t": "trklxbbv"}, "tue|6": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|8": {"s": "swh423t2", "t": "trklxbbv"}, "mon|1": {"s": "s2b4juvp", "t": "t6nsg926"}, "sun|9": {"s": "szk5qs39", "t": "t2vwgauw"}, "mon|6": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|7": {"s": "snnz7l6u", "t": "trxa5xei"}, "thu|6": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "sun|1": {"s": "szk5qs39", "t": "t2vwgauw"}, "mon|7": {"s": "swh423t2", "t": "trklxbbv"}, "sun|7": {"s": "szk5qs39", "t": "t2vwgauw"}, "wed|1": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|8": {"s": "szk5qs39", "t": "t2vwgauw"}, "mon|8": {"s": "snnz7l6u", "t": "trxa5xei"}, "mon|9": {"s": "sakrl2do", "t": "tiqmry3v"}, "mon|5": {"s": "s2b4juvp", "t": "t6nsg926"}, "tue|0": {"s": "sqpetzzh", "t": "tkgdru9l"}, "wed|0": {"s": "szk5qs39", "t": "t2vwgauw"}}, "c9f5ke6r": {"tue|7": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "thu|1": {"s": "suyiz36f", "t": "ta220xt4", "t2": "trxb7gyk", "pin": 1}, "sun|0": {"s": "szk5qs39", "t": "t4j0oa9c"}, "mon|0": {"s": "szk5qs39", "t": "t4j0oa9c"}, "tue|1": {"s": "szk5qs39", "t": "t4j0oa9c"}, "wed|0": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|2": {"s": "s2b4juvp", "t": "t39cwodk"}, "tue|3": {"s": "szk5qs39", "t": "t4j0oa9c"}, "thu|2": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|3": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|1": {"s": "sakrl2do", "t": "tiqmry3v"}, "mon|2": {"s": "sqpetzzh", "t": "tkgdru9l"}, "thu|3": {"s": "s69eumqv", "t": "tv7ec8xp"}, "wed|2": {"s": "snnz7l6u", "t": "t07s7v4k"}, "wed|3": {"s": "s2b4juvp", "t": "t39cwodk"}, "wed|5": {"s": "snnz7l6u", "t": "t07s7v4k"}, "sun|3": {"s": "szk5qs39", "t": "t4j0oa9c"}, "tue|5": {"s": "s2b4juvp", "t": "t39cwodk"}, "thu|5": {"s": "swh423t2", "t": "tuw6ycmd"}, "thu|6": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|5": {"s": "swh423t2", "t": "tuw6ycmd"}, "mon|6": {"s": "s36jndxz", "t": "t0kueo7m"}, "tue|6": {"s": "szk5qs39", "t": "t4j0oa9c"}, "mon|7": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|6": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|5": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "wed|6": {"s": "szk5qs39", "t": "t4j0oa9c"}, "wed|7": {"s": "szk5qs39", "t": "t4j0oa9c"}, "thu|7": {"s": "s9l2w5k6", "t": "toma6p18"}, "wed|8": {"s": "snnz7l6u", "t": "t07s7v4k"}, "mon|8": {"s": "snnz7l6u", "t": "t07s7v4k"}, "sun|7": {"s": "s36jndxz", "t": "t0kueo7m"}, "thu|8": {"s": "szk5qs39", "t": "t4j0oa9c"}, "mon|9": {"s": "s9l2w5k6", "t": "toma6p18"}, "sun|8": {"s": "swh423t2", "t": "tuw6ycmd"}, "tue|8": {"s": "s9l2w5k6", "t": "toma6p18"}, "tue|2": {"s": "s9l2w5k6", "t": "toma6p18"}, "thu|0": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|9": {"s": "s2b4juvp", "t": "t39cwodk"}, "mon|1": {"s": "s36jndxz", "t": "t0kueo7m"}, "tue|0": {"s": "sgziv5po", "t": "tp37ojjr"}, "sun|1": {"s": "s93d6i4g", "t": "t7c7lpz2"}}, "c900mcvw": {"tue|5": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "wed|1": {"s": "suyiz36f", "t": "th6nulio", "t2": "trxb7gyk", "pin": 1}, "thu|0": {"s": "snnz7l6u", "t": "trxa5xei"}, "tue|1": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|0": {"s": "s36jndxz", "t": "t4zbr4wr"}, "mon|0": {"s": "szk5qs39", "t": "teqbqlot"}, "tue|3": {"s": "swh423t2", "t": "ti15eq6k"}, "thu|2": {"s": "swh423t2", "t": "ti15eq6k"}, "mon|2": {"s": "snnz7l6u", "t": "trxa5xei"}, "wed|5": {"s": "szk5qs39", "t": "teqbqlot"}, "sun|1": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|1": {"s": "s9l2w5k6", "t": "tcyygykf"}, "wed|3": {"s": "s36jndxz", "t": "t4zbr4wr"}, "thu|3": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|3": {"s": "szk5qs39", "t": "teqbqlot"}, "mon|5": {"s": "snnz7l6u", "t": "trxa5xei"}, "sun|2": {"s": "s93d6i4g", "t": "tg1uwjge"}, "sun|3": {"s": "s2b4juvp", "t": "t6nsg926"}, "mon|6": {"s": "swh423t2", "t": "ti15eq6k"}, "mon|7": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|5": {"s": "szk5qs39", "t": "teqbqlot"}, "tue|2": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "sun|7": {"s": "sqpetzzh", "t": "tkgdru9l"}, "tue|6": {"s": "snnz7l6u", "t": "trxa5xei"}, "thu|5": {"s": "s36jndxz", "t": "t4zbr4wr"}, "wed|2": {"s": "szk5qs39", "t": "teqbqlot"}, "wed|6": {"s": "szk5qs39", "t": "teqbqlot"}, "wed|7": {"s": "swh423t2", "t": "ti15eq6k"}, "thu|7": {"s": "snnz7l6u", "t": "trxa5xei"}, "mon|8": {"s": "s2b4juvp", "t": "t6nsg926"}, "wed|8": {"s": "swh423t2", "t": "ti15eq6k"}, "tue|7": {"s": "s2b4juvp", "t": "t6nsg926"}, "sun|6": {"s": "s9l2w5k6", "t": "tcyygykf"}, "mon|9": {"s": "szk5qs39", "t": "teqbqlot"}, "sun|8": {"s": "szk5qs39", "t": "teqbqlot"}, "thu|6": {"s": "swh423t2", "t": "ti15eq6k"}, "sun|9": {"s": "sakrl2do", "t": "tiqmry3v"}, "tue|8": {"s": "s2b4juvp", "t": "t6nsg926"}, "thu|8": {"s": "snnz7l6u", "t": "trxa5xei"}, "thu|1": {"s": "szk5qs39", "t": "teqbqlot"}, "wed|0": {"s": "s69eumqv", "t": "tv7ec8xp"}, "tue|0": {"s": "sgziv5po", "t": "t7z4jhew"}}, "cxpeyb6r": {"tue|6": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "wed|3": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "tue|2": {"s": "snnz7l6u", "t": "tg3zqor0"}, "thu|1": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|2": {"s": "szk5qs39", "t": "thtlxf4h"}, "mon|2": {"s": "swh423t2", "t": "tuw6ycmd"}, "thu|3": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "wed|5": {"s": "swh423t2", "t": "tuw6ycmd"}, "mon|5": {"s": "szk5qs39", "t": "thtlxf4h"}, "tue|7": {"s": "szk5qs39", "t": "thtlxf4h"}, "tue|3": {"s": "szk5qs39", "t": "thtlxf4h"}, "sun|0": {"s": "snnz7l6u", "t": "tg3zqor0"}, "thu|2": {"s": "sakrl2do", "t": "tiqmry3v"}, "mon|3": {"s": "s36jndxz", "t": "t6z63124"}, "tue|5": {"s": "s2b4juvp", "t": "t52aunps"}, "sun|1": {"s": "szk5qs39", "t": "thtlxf4h"}, "sun|3": {"s": "szk5qs39", "t": "thtlxf4h"}, "sun|5": {"s": "s69eumqv", "t": "tv7ec8xp"}, "thu|5": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "thu|6": {"s": "swh423t2", "t": "tuw6ycmd"}, "thu|7": {"s": "szk5qs39", "t": "thtlxf4h"}, "mon|1": {"s": "snnz7l6u", "t": "tg3zqor0"}, "mon|6": {"s": "szk5qs39", "t": "thtlxf4h"}, "tue|8": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|6": {"s": "s2b4juvp", "t": "t52aunps"}, "thu|8": {"s": "swh423t2", "t": "tuw6ycmd"}, "wed|7": {"s": "snnz7l6u", "t": "tg3zqor0"}, "sun|2": {"s": "swh423t2", "t": "tuw6ycmd"}, "sun|6": {"s": "szk5qs39", "t": "thtlxf4h"}, "wed|8": {"s": "snnz7l6u", "t": "tg3zqor0"}, "sun|7": {"s": "swh423t2", "t": "tuw6ycmd"}, "mon|7": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "sun|8": {"s": "sqpetzzh", "t": "tkgdru9l"}, "sun|9": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|9": {"s": "s2b4juvp", "t": "t52aunps"}, "wed|1": {"s": "s2b4juvp", "t": "t52aunps"}, "tue|1": {"s": "s9l2w5k6", "t": "t6ukk0ut"}, "mon|0": {"s": "snnz7l6u", "t": "tg3zqor0"}, "tue|0": {"s": "s36jndxz", "t": "t6z63124"}, "thu|0": {"s": "s36jndxz", "t": "t6z63124"}, "mon|8": {"s": "sgziv5po", "t": "tp37ojjr"}, "wed|0": {"s": "s93d6i4g", "t": "t7c7lpz2"}}, "cbz2fv6r": {"tue|3": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "wed|0": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "mon|1": {"s": "snnz7l6u", "t": "tbh37nnd"}, "tue|2": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|3": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|3": {"s": "snnz7l6u", "t": "tbh37nnd"}, "tue|5": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|3": {"s": "snnz7l6u", "t": "tbh37nnd"}, "wed|6": {"s": "szk5qs39", "t": "tmfzr0z6"}, "thu|5": {"s": "szk5qs39", "t": "tmfzr0z6"}, "sun|1": {"s": "swh423t2", "t": "tfxo4vgm"}, "mon|2": {"s": "s2b4juvp", "t": "tm9p7szx"}, "thu|1": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|5": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|1": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "wed|7": {"s": "s36jndxz", "t": "t6z63124"}, "thu|2": {"s": "swh423t2", "t": "tfxo4vgm"}, "tue|6": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|7": {"s": "szk5qs39", "t": "tmfzr0z6"}, "sun|2": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "sun|6": {"s": "s36jndxz", "t": "t6z63124"}, "sun|5": {"s": "szk5qs39", "t": "tmfzr0z6"}, "mon|6": {"s": "swh423t2", "t": "tfxo4vgm"}, "wed|5": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|7": {"s": "s69eumqv", "t": "tv7ec8xp"}, "sun|7": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "wed|8": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "mon|8": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|3": {"s": "s36jndxz", "t": "t6z63124"}, "thu|6": {"s": "szk5qs39", "t": "tmfzr0z6"}, "mon|9": {"s": "szk5qs39", "t": "tmfzr0z6"}, "sun|8": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|9": {"s": "szk5qs39", "t": "tmfzr0z6"}, "thu|8": {"s": "sqpetzzh", "t": "tkgdru9l"}, "tue|7": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "tue|8": {"s": "sakrl2do", "t": "tiqmry3v"}, "wed|2": {"s": "s2b4juvp", "t": "tm9p7szx"}, "tue|0": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|0": {"s": "s2b4juvp", "t": "tm9p7szx"}, "sun|0": {"s": "s2b4juvp", "t": "tm9p7szx"}, "tue|1": {"s": "sgziv5po", "t": "tp37ojjr"}, "mon|0": {"s": "s93d6i4g", "t": "t7c7lpz2"}}, "c2mkrtvw": {"tue|2": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "wed|7": {"s": "suyiz36f", "t": "tpijieo3", "t2": "trxb7gyk", "pin": 1}, "thu|0": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|0": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|1": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "sun|1": {"s": "szk5qs39", "t": "tmfzr0z6"}, "tue|0": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "mon|2": {"s": "s36jndxz", "t": "t6z63124"}, "tue|3": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|2": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "wed|2": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|5": {"s": "snnz7l6u", "t": "tbh37nnd"}, "sun|2": {"s": "snnz7l6u", "t": "tbh37nnd"}, "thu|3": {"s": "szk5qs39", "t": "tmfzr0z6"}, "mon|3": {"s": "s2b4juvp", "t": "tm9p7szx"}, "tue|5": {"s": "sakrl2do", "t": "tiqmry3v"}, "sun|3": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|5": {"s": "s2b4juvp", "t": "tm9p7szx"}, "sun|5": {"s": "snnz7l6u", "t": "tbh37nnd"}, "thu|6": {"s": "swh423t2", "t": "tfxo4vgm"}, "thu|7": {"s": "s36jndxz", "t": "t6z63124"}, "mon|6": {"s": "snnz7l6u", "t": "tbh37nnd"}, "wed|6": {"s": "swh423t2", "t": "tfxo4vgm"}, "tue|6": {"s": "s9l2w5k6", "t": "t7ie3zos"}, "tue|7": {"s": "snnz7l6u", "t": "tbh37nnd"}, "mon|5": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|6": {"s": "sqpetzzh", "t": "tkgdru9l"}, "thu|8": {"s": "szk5qs39", "t": "tmfzr0z6"}, "tue|8": {"s": "szk5qs39", "t": "tmfzr0z6"}, "mon|7": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|7": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|3": {"s": "swh423t2", "t": "tfxo4vgm"}, "mon|8": {"s": "s36jndxz", "t": "t6z63124"}, "mon|9": {"s": "swh423t2", "t": "tfxo4vgm"}, "sun|8": {"s": "sd9u47xh", "t": "tcp8rgdf"}, "wed|0": {"s": "szk5qs39", "t": "tmfzr0z6"}, "wed|8": {"s": "s2b4juvp", "t": "tm9p7szx"}, "sun|9": {"s": "s2b4juvp", "t": "tm9p7szx"}, "thu|1": {"s": "s69eumqv", "t": "tv7ec8xp"}, "tue|1": {"s": "szk5qs39", "t": "tmfzr0z6"}, "mon|1": {"s": "sgziv5po", "t": "t7z4jhew"}, "sun|0": {"s": "s93d6i4g", "t": "tg1uwjge"}}}, "subs": {}, "rev": 3};
+
+</script>
+<script>
+/* ================= جدولى ================= */
+var KEY = 'gadwal_v3';
+var S = null;
+var UI = { view:'home', mode:'class', ref:null, day:'', sheet:null, absent:null, dayPick:'' };
+
+/* ---------- تخزين ----------
+   قاعدة أساسية: بيانات المستخدم المحفوظة هى الأصل. النسخة اللى جوه التطبيق
+   (SEED) بتستخدم بس لو مفيش أى حاجة محفوظة أو المحفوظ تالف. */
+var KEY_OLD = 'gadwal_v1';
+var KEY_BAK = 'gadwal_v3_backup';
+
+function fillMissing(o){
+  var base = JSON.parse(JSON.stringify(SEED));
+  ['school','days','periods','dayLen','classes','subjects','teachers','grid','planOverride','subs'].forEach(function(k){
+    if(o[k] === undefined || o[k] === null) o[k] = base[k];
+  });
+  if(!o.grid || typeof o.grid !== 'object') o.grid = {};
+  if(!o.subs || typeof o.subs !== 'object') o.subs = {};
+  if(!o.planOverride || typeof o.planOverride !== 'object') o.planOverride = {};
+  return o;
+}
+
+/* تحويل بيانات النسخة القديمة (gadwal_v1) للشكل الجديد */
+function fromOld(o){
+  var d = (o && o.data) ? o.data : o;
+  if(!d || !Array.isArray(d.classes) || !d.classes.length) return null;
+  var grid = {};
+  for(var cid in (d.grid || {})){
+    var out = {};
+    for(var k in d.grid[cid]){
+      var v = d.grid[cid][k]; if(!v) continue;
+      var pin = (d.locks && d.locks[cid] && d.locks[cid][k]) ? 1 : 0;
+      out[k] = {s:v.s, t:v.t||null, t2:v.t2||null, pin:pin};
+    }
+    grid[cid] = out;
+  }
+  return {
+    v:3, rev:SEED.rev,
+    school: d.school || {name:'',year:'',principal:'',admin:''},
+    days: d.days || SEED.days,
+    periods: (d.periods||SEED.periods).map(function(p){ return {s:p.s, e:p.e, brk:!!p.brk}; }),
+    dayLen: d.dayLen || {},
+    classes: d.classes.map(function(c){ return {id:c.id, name:c.name}; }),
+    subjects: (d.subjects||[]).map(function(su){
+      return {id:su.id, name:su.name, per:(+su.perClass||0), split:!!su.split, color:su.color||'#1e4b8f'};
+    }),
+    teachers: (d.teachers||[]).map(function(t){
+      return {id:t.id, name:t.name, sub:t.subjectId || (t.subjectIds||[''])[0] || '',
+              classes:(t.classIds||[]).slice(), maxWeek:+t.maxWeek||0};
+    }),
+    grid: grid, planOverride:{}, subs:{}
+  };
+}
+
+function loadState(){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){}
+  if(raw){
+    try{
+      var o = JSON.parse(raw);
+      if(o && Array.isArray(o.classes) && o.classes.length){
+        var before = o.rev || 0;
+        o = fillMissing(o);
+        if(before !== (SEED.rev||0)){ o.rev = SEED.rev; try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+        return o;
+      }
+    }catch(e){ /* المحفوظ تالف — نجرب القديم بعدين النسخة الأصلية */ }
+  }
+  /* مفيش محفوظ بالشكل الجديد: نجرب بيانات النسخة القديمة قبل ما نرجع للأصل */
+  try{
+    var oldRaw = localStorage.getItem(KEY_OLD);
+    if(oldRaw){
+      var conv = fromOld(JSON.parse(oldRaw));
+      if(conv){ localStorage.setItem(KEY, JSON.stringify(conv)); return conv; }
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+
+function save(){
+  try{
+    /* نسخة أمان من الحالة السابقة قبل أى كتابة */
+    var prev = localStorage.getItem(KEY);
+    if(prev && prev !== 'null'){
+      var cur = localStorage.getItem(KEY_BAK);
+      if(!cur || cur.length < prev.length) localStorage.setItem(KEY_BAK, prev);
+    }
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }catch(e){ toast('مساحة التليفون امتلت — خد نسخة احتياطية'); }
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ---------- أدوات ---------- */
+function byId(list, id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+function cls(id){ return byId(S.classes, id); }
+function clsName(id){ var c = cls(id); return c ? c.name : '—'; }
+function subj(id){ return byId(S.subjects, id); }
+function subjName(id){ var s = subj(id); return s ? s.name : '—'; }
+function tch(id){ return byId(S.teachers, id); }
+function tchName(id){ var t = tch(id); return t ? t.name : ''; }
+function activeDays(){ return S.days.filter(function(d){ return d.on; }); }
+function dayName(id){ var d = byId(S.days, id); return d ? d.name : id; }
+function pIdx(){ var out=[]; S.periods.forEach(function(p,i){ if(!p.brk) out.push(i); }); return out; }
+function dayLen(day){
+  var v = S.dayLen ? S.dayLen[day] : null;
+  var n = (v===undefined||v===null||v==='') ? pIdx().length : (+v||0);
+  return Math.max(0, Math.min(n, pIdx().length));
+}
+function cellAt(cid, day, pi){ var g = S.grid[cid]; return g ? g[day+'|'+pi] : null; }
+function setCell(cid, day, pi, v){
+  if(!S.grid[cid]) S.grid[cid] = {};
+  if(v) S.grid[cid][day+'|'+pi] = v; else delete S.grid[cid][day+'|'+pi];
+}
+function teacherClasses(t){
+  if(!t) return [];
+  var list = (t.classes||[]).filter(function(id){ return !!cls(id); });
+  if(list.length) return list;
+  var mates = S.teachers.filter(function(x){ return x.sub === t.sub; });
+  var auto = mates.filter(function(x){ return !(x.classes||[]).length; });
+  if(!auto.length) return [];
+  var su = subj(t.sub);
+  if(su && su.split) return S.classes.map(function(c){ return c.id; });
+  var i = auto.indexOf(t);
+  return S.classes.filter(function(c, k){ return k % auto.length === i; }).map(function(c){ return c.id; });
+}
+function teacherHours(t){
+  var n = 0;
+  (teacherClasses(t)||[]).forEach(function(cid){
+    var pl = planOf(cid);
+    for(var sid in pl){ if(pl[sid] && (pl[sid].t === t.id || pl[sid].t2 === t.id)) n += pl[sid].n; }
+  });
+  return n;
+}
+function planOf(cid){
+  var out = {};
+  S.subjects.forEach(function(su){
+    var ov = S.planOverride && S.planOverride[cid] && S.planOverride[cid][su.id];
+    var n = (ov===undefined||ov===null) ? (+su.per||0) : (+ov||0);
+    if(!n) return;
+    var ts = S.teachers.filter(function(t){ return t.sub === su.id && teacherClasses(t).indexOf(cid) >= 0; });
+    var e = {n:n, t:null, t2:null, split:!!su.split};
+    if(su.split && ts.length){ e.t = ts[0].id; e.t2 = ts[1] ? ts[1].id : null; }
+    else if(ts.length === 1){ e.t = ts[0].id; }
+    else if(ts.length > 1){
+      var best = ts[0], bestH = 1e9;
+      ts.forEach(function(t){ var h = teacherHours(t); if(h < bestH){ bestH = h; best = t; } });
+      e.t = best.id;
+    }
+    out[su.id] = e;
+  });
+  return out;
+}
+function classTotal(cid){ var p = planOf(cid), n = 0; for(var k in p) n += p[k].n; return n; }
+function requiredCount(){ var n = 0; S.classes.forEach(function(c){ n += classTotal(c.id); }); return n; }
+function placedCount(){ var n = 0; S.classes.forEach(function(c){ var g = S.grid[c.id]||{}; for(var k in g){ if(g[k] && g[k].s) n++; } }); return n; }
+function conflicts(){
+  var seen = {}, out = [];
+  S.classes.forEach(function(c){
+    var g = S.grid[c.id] || {};
+    for(var k in g){
+      var v = g[k]; if(!v) continue;
+      [v.t, v.t2].forEach(function(tt){
+        if(!tt) return;
+        var key = tt+'|'+k;
+        if(seen[key] && seen[key] !== c.id) out.push({t:tt, k:k, a:seen[key], b:c.id});
+        else seen[key] = c.id;
+      });
+    }
+  });
+  return out;
+}
+
+/* ================= المولّد ================= */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function distribute(total, weights){
+  var sum = weights.reduce(function(a,b){ return a+b; }, 0) || 1;
+  var raw = weights.map(function(w){ return total * w / sum; });
+  var base = raw.map(function(x){ return Math.floor(x); });
+  var left = total - base.reduce(function(a,b){ return a+b; }, 0);
+  var order = raw.map(function(x,i){ return {i:i, f:x - Math.floor(x)}; }).sort(function(a,b){ return b.f - a.f; });
+  for(var k=0;k<left;k++) base[order[k % order.length].i]++;
+  return base;
+}
+function buildUnits(){
+  var days = activeDays().map(function(d){ return d.id; });
+  var units = [];
+  S.classes.forEach(function(c){
+    var pl = planOf(c.id);
+    for(var sid in pl){
+      var e = pl[sid], locked = 0;
+      var g = S.grid[c.id] || {};
+      for(var k in g){ if(g[k] && g[k].s === sid && g[k].pin) locked++; }
+      var free = Math.max(0, e.n - locked);
+      var maxDay = Math.max(1, Math.ceil(e.n / Math.max(1, days.length)));
+      for(var i=0;i<free;i++) units.push({c:c.id, s:sid, t:e.t, t2:e.t2, maxDay:maxDay});
+    }
+  });
+  return units;
+}
+function attempt(seed){
+  var rnd = mulberry32(seed);
+  var days = activeDays().map(function(d){ return d.id; });
+  var ps = pIdx();
+  var units = buildUnits();
+  var grid = {}, tBusy = {}, tWeek = {}, sDay = {}, dLoad = {}, tSlot = {}, sSlot = {};
+  S.classes.forEach(function(c){
+    var g = S.grid[c.id] || {};
+    for(var k in g){
+      var v = g[k]; if(!v || !v.pin) continue;
+      grid[c.id] = grid[c.id] || {};
+      grid[c.id][k] = {s:v.s, t:v.t, t2:v.t2, pin:1};
+      var parts = k.split('|'), day = parts[0], pi = +parts[1];
+      [v.t, v.t2].forEach(function(tt){ if(!tt) return; tBusy[tt] = tBusy[tt]||{}; tBusy[tt][day+'|'+pi] = c.id; tWeek[tt] = (tWeek[tt]||0)+1; });
+      sDay[c.id+'|'+v.s+'|'+day] = (sDay[c.id+'|'+v.s+'|'+day]||0)+1;
+      dLoad[c.id+'|'+day] = (dLoad[c.id+'|'+day]||0)+1;
+    }
+  });
+  var quota = {};
+  S.classes.forEach(function(c){
+    var g = grid[c.id] || {}, used = {};
+    for(var k in g){ var d = k.split('|')[0]; used[d] = (used[d]||0)+1; }
+    var remaining = Math.max(0, classTotal(c.id) - Object.keys(g).length);
+    var arr = distribute(remaining, days.map(function(d){ return dayLen(d); }));
+    var q = {};
+    days.forEach(function(d,i){ q[d] = arr[i] + (used[d]||0); });
+    quota[c.id] = q;
+  });
+  function free(cid, day, pi, u){
+    var g = grid[cid];
+    if(g && g[day+'|'+pi]) return false;
+    if(u.t && tBusy[u.t] && tBusy[u.t][day+'|'+pi] !== undefined) return false;
+    if(u.t2 && tBusy[u.t2] && tBusy[u.t2][day+'|'+pi] !== undefined) return false;
+    if(u.t && tch(u.t) && +tch(u.t).maxWeek > 0 && (tWeek[u.t]||0) >= +tch(u.t).maxWeek) return false;
+    return true;
+  }
+  function repeats(cid, sid, day, pi){
+    var g = grid[cid]; if(!g) return false;
+    var pos = ps.indexOf(pi);
+    if(pos > 0){ var a = g[day+'|'+ps[pos-1]]; if(a && a.s === sid) return true; }
+    if(pos >= 0 && pos < ps.length-1){ var b = g[day+'|'+ps[pos+1]]; if(b && b.s === sid) return true; }
+    return false;
+  }
+  function place(u, strict){
+    var best = null, bestScore = 1e9;
+    for(var di=0; di<days.length; di++){
+      var day = days[di];
+      if((sDay[u.c+'|'+u.s+'|'+day]||0) + 1 > u.maxDay) continue;
+      var lim = dayLen(day), g = grid[u.c] || {};
+      for(var pi=0; pi<ps.length && pi<lim; pi++){
+        var p = ps[pi];
+        if(!free(u.c, day, p, u)) continue;
+        if(repeats(u.c, u.s, day, p)) continue;
+        /* عدالة المواعيد: مفيش مدرس ياخد نفس رقم الحصة أكتر من حصته فى اليوم */
+        if(strict){
+          if(u.t && (tSlot[u.t+'|'+pi]||0) >= capFor(u.t)) continue;
+          if(u.t2 && (tSlot[u.t2+'|'+pi]||0) >= capFor(u.t2)) continue;
+        }
+        var dl = dLoad[u.c+'|'+day] || 0;
+        var sc = Math.abs(dl + 1 - (quota[u.c] ? quota[u.c][day] : 0)) * 10 + rnd() * 6;
+        if(u.t) sc += (tSlot[u.t+'|'+pi]||0) * 16;
+        if(u.t2) sc += (tSlot[u.t2+'|'+pi]||0) * 16;
+        sc += (sSlot[u.c+'|'+u.s+'|'+pi]||0) * 9;
+        var after = false;
+        for(var q=pi+1;q<lim;q++){ if(g[day+'|'+ps[q]]){ after = true; break; } }
+        if(after && dl > 0) sc += 3;
+        if(u.t && tBusy[u.t] && tBusy[u.t][day+'|'+ps[pi-1]] !== undefined) sc -= 4;
+        if(u.t && tBusy[u.t] && tBusy[u.t][day+'|'+ps[pi+1]] !== undefined) sc -= 4;
+        if(sc < bestScore){ bestScore = sc; best = {day:day, p:p}; }
+      }
+    }
+    if(!best) return false;
+    grid[u.c] = grid[u.c] || {};
+    grid[u.c][best.day+'|'+best.p] = {s:u.s, t:u.t||null, t2:u.t2||null};
+    [u.t, u.t2].forEach(function(tt){ if(!tt) return; tBusy[tt] = tBusy[tt]||{}; tBusy[tt][best.day+'|'+best.p] = u.c; tWeek[tt] = (tWeek[tt]||0)+1; });
+    sDay[u.c+'|'+u.s+'|'+best.day] = (sDay[u.c+'|'+u.s+'|'+best.day]||0)+1;
+    dLoad[u.c+'|'+best.day] = (dLoad[u.c+'|'+best.day]||0)+1;
+    var posB = ps.indexOf(best.p);
+    if(u.t) tSlot[u.t+'|'+posB] = (tSlot[u.t+'|'+posB]||0)+1;
+    if(u.t2) tSlot[u.t2+'|'+posB] = (tSlot[u.t2+'|'+posB]||0)+1;
+    sSlot[u.c+'|'+u.s+'|'+posB] = (sSlot[u.c+'|'+u.s+'|'+posB]||0)+1;
+    return true;
+  }
+  var tLoad = {};
+  units.forEach(function(u){ if(u.t) tLoad[u.t] = (tLoad[u.t]||0)+1; if(u.t2) tLoad[u.t2] = (tLoad[u.t2]||0)+1; });
+  function capFor(tid){
+    var load = tLoad[tid] || 0;
+    return Math.max(2, Math.ceil(load / Math.max(1, ps.length)));
+  }
+  var unplaced = 0, again = [];
+  units.forEach(function(u){ if(!place(u, true)) again.push(u); });
+  /* نلمّ حصص كل يوم لقدّام (من غير ما نغيّر مادة ولا مدرس) عشان نفضى آخر اليوم */
+  S.classes.forEach(function(c){
+    days.forEach(function(day){
+      var g = grid[c.id] || {}, lim = dayLen(day);
+      var target = 0;
+      for(var pi=0; pi<ps.length && pi<lim; pi++){
+        var v = g[day+'|'+ps[pi]];
+        if(!v) continue;
+        while(target < pi && g[day+'|'+ps[target]]) target++;
+        if(target >= pi) continue;
+        var to = ps[target];
+        if(v.t && tBusy[v.t] && tBusy[v.t][day+'|'+to] !== undefined) continue;
+        if(v.t2 && tBusy[v.t2] && tBusy[v.t2][day+'|'+to] !== undefined) continue;
+        if(v.t && (tSlot[v.t+'|'+target]||0) >= capFor(v.t)) continue;
+        if(v.t2 && (tSlot[v.t2+'|'+target]||0) >= capFor(v.t2)) continue;
+        delete g[day+'|'+ps[pi]];
+        g[day+'|'+to] = v;
+        if(v.t){ delete tBusy[v.t][day+'|'+ps[pi]]; tBusy[v.t][day+'|'+to] = c.id; }
+        if(v.t2){ delete tBusy[v.t2][day+'|'+ps[pi]]; tBusy[v.t2][day+'|'+to] = c.id; }
+        if(v.t){ tSlot[v.t+'|'+pi] = Math.max(0,(tSlot[v.t+'|'+pi]||0)-1); tSlot[v.t+'|'+target] = (tSlot[v.t+'|'+target]||0)+1; }
+        if(v.t2){ tSlot[v.t2+'|'+pi] = Math.max(0,(tSlot[v.t2+'|'+pi]||0)-1); tSlot[v.t2+'|'+target] = (tSlot[v.t2+'|'+target]||0)+1; }
+        sSlot[c.id+'|'+v.s+'|'+pi] = Math.max(0,(sSlot[c.id+'|'+v.s+'|'+pi]||0)-1);
+        sSlot[c.id+'|'+v.s+'|'+target] = (sSlot[c.id+'|'+v.s+'|'+target]||0)+1;
+        target++;
+      }
+    });
+  });
+  /* محاولة تانية: ننقل حصة مدرس مشغول لمكان تانى عشان نفضّى الحصة الناقصة */
+  function relocate(u){
+    for(var di=0; di<days.length; di++){
+      var day = days[di], lim = dayLen(day), g = grid[u.c] || {};
+      for(var pi=0; pi<ps.length && pi<lim; pi++){
+        var p = ps[pi];
+        if(g[day+'|'+p]) continue;
+        if(repeats(u.c, u.s, day, p)) continue;
+        var busyT = (u.t && tBusy[u.t] && tBusy[u.t][day+'|'+p] !== undefined) ? u.t : null;
+        if(!busyT) continue;
+        var c2 = tBusy[busyT][day+'|'+p];
+        var v2 = grid[c2] && grid[c2][day+'|'+p];
+        if(!v2 || v2.pin) continue;
+        /* ندور لمكان تانى لنفس الحصة عند المدرس */
+        for(var dj=0; dj<days.length; dj++){
+          var d2 = days[dj], lim2 = dayLen(d2);
+          for(var pj=0; pj<ps.length && pj<lim2; pj++){
+            var p2 = ps[pj];
+            if(d2 === day && p2 === p) continue;
+            if(grid[c2] && grid[c2][d2+'|'+p2]) continue;
+            if(v2.t && tBusy[v2.t] && tBusy[v2.t][d2+'|'+p2] !== undefined) continue;
+            if(v2.t2 && tBusy[v2.t2] && tBusy[v2.t2][d2+'|'+p2] !== undefined) continue;
+            /* التنفيذ */
+            delete grid[c2][day+'|'+p];
+            grid[c2][d2+'|'+p2] = v2;
+            if(v2.t){ delete tBusy[v2.t][day+'|'+p]; tBusy[v2.t][d2+'|'+p2] = c2; }
+            if(v2.t2){ delete tBusy[v2.t2][day+'|'+p]; tBusy[v2.t2][d2+'|'+p2] = c2; }
+            if(place(u, false)) return true;
+            /* رجوع */
+            delete grid[c2][d2+'|'+p2];
+            grid[c2][day+'|'+p] = v2;
+            if(v2.t){ delete tBusy[v2.t][d2+'|'+p2]; tBusy[v2.t][day+'|'+p] = c2; }
+            if(v2.t2){ delete tBusy[v2.t2][d2+'|'+p2]; tBusy[v2.t2][day+'|'+p] = c2; }
+          }
+        }
+      }
+    }
+    return false;
+  }
+  again.forEach(function(u){ if(!place(u, false) && !relocate(u)) unplaced++; });
+  var gaps = 0;
+  S.classes.forEach(function(c){
+    days.forEach(function(day){
+      var g = grid[c.id] || {}, seen = false, hole = false;
+      for(var i=0;i<dayLen(day);i++){
+        if(g[day+'|'+ps[i]]){ if(hole) gaps++; seen = true; }
+        else if(seen) hole = true;
+      }
+    });
+  });
+  return {grid:grid, unplaced:unplaced, gaps:gaps};
+}
+/* ترتيب أعدل للمواعيد على الجدول الموجود: تبديل حصتين مختلفتين فى نفس الفصل
+   بين يومين/حصتين، من غير ما يتغيّر عدد حصص أى مادة ولا مدرس */
+function polishFairness(passes){
+  passes = passes || 2;
+  var ps = pIdx(), days = activeDays().map(function(d){ return d.id; });
+  var moved = 0;
+  for(var round=0; round<passes; round++){
+    var busy = {}, slot = {};
+    S.classes.forEach(function(c){
+      var g = S.grid[c.id] || {};
+      for(var k in g){
+        var v = g[k]; if(!v) continue;
+        var parts = k.split('|'), pos = ps.indexOf(+parts[1]);
+        if(pos < 0) continue;
+        [v.t, v.t2].forEach(function(t){ if(!t) return; busy[t+'|'+k] = 1; slot[t+'|'+pos] = (slot[t+'|'+pos]||0)+1; });
+      }
+    });
+    S.classes.forEach(function(c){
+      var g = S.grid[c.id] || {};
+      var keys = Object.keys(g);
+      keys.forEach(function(k1){
+        var v1 = g[k1]; if(!v1 || !v1.t || v1.pin) return;
+        var p1 = k1.split('|'), day1 = p1[0], pos1 = ps.indexOf(+p1[1]);
+        if(pos1 < 0) return;
+        /* المدرس ده واقع فى نفس الحصة أكتر من حصته اليومية؟ */
+        var load = 0;
+        S.classes.forEach(function(cc){ var gg = S.grid[cc.id]||{}; for(var kk in gg){ var vv=gg[kk]; if(vv && (vv.t===v1.t || vv.t2===v1.t)) load++; } });
+        var cap = Math.max(2, Math.ceil(load / Math.max(1, ps.length)));
+        if((slot[v1.t+'|'+pos1]||0) <= cap) return;
+        for(var i=0;i<keys.length;i++){
+          var k2 = keys[i]; if(k2 === k1) continue;
+          var v2 = g[k2]; if(!v2 || v2.pin) continue;
+          var p2 = k2.split('|'), day2 = p2[0], pos2 = ps.indexOf(+p2[1]);
+          if(pos2 < 0 || pos2 === pos1) continue;
+          if(v2.s === v1.s) continue;
+          if(v1.t && busy[v1.t+'|'+k2]) continue;
+          if(v2.t && busy[v2.t+'|'+k1]) continue;
+          if(v2.t2 && busy[v2.t2+'|'+k1]) continue;
+          /* ممنوع نفس المادة ورا بعضها بعد التبديل */
+          var bad = false;
+          var nb = [[day2, pos2-1],[day2, pos2+1]];
+          for(var q=0;q<nb.length;q++){
+            if(nb[q][1] < 0) continue;
+            var vn = g[nb[q][0]+'|'+ps[nb[q][1]]];
+            if(vn && vn.s === v1.s) bad = true;
+          }
+          if(bad) continue;
+          /* التنفيذ */
+          g[k1] = v2; g[k2] = v1;
+          [v1.t, v1.t2].forEach(function(t){ if(!t) return; delete busy[t+'|'+k1]; busy[t+'|'+k2] = 1; });
+          [v2.t, v2.t2].forEach(function(t){ if(!t) return; delete busy[t+'|'+k2]; busy[t+'|'+k1] = 1; });
+          slot[v1.t+'|'+pos1] = Math.max(0,(slot[v1.t+'|'+pos1]||0)-1);
+          slot[v1.t+'|'+pos2] = (slot[v1.t+'|'+pos2]||0)+1;
+          if(v2.t){ slot[v2.t+'|'+pos2] = Math.max(0,(slot[v2.t+'|'+pos2]||0)-1); slot[v2.t+'|'+pos1] = (slot[v2.t+'|'+pos1]||0)+1; }
+          moved++;
+          return;
+        }
+      });
+    });
+  }
+  if(moved) save();
+  return moved;
+}
+
+function generate(opt){
+  opt = opt || {};
+  var curPlaced = placedCount(), curConf = conflicts().length;
+  var budget = opt.budget || 5500, t0 = Date.now(), best = null, a = 0;
+  while(Date.now() - t0 < budget){
+    var r = attempt(1000 + a*7919);
+    if(!best || r.unplaced < best.unplaced || (r.unplaced === best.unplaced && r.gaps < best.gaps)) best = r;
+    if(best.unplaced === 0 && best.gaps <= 12) break;
+    a++; if(a > 800) break;
+  }
+  var bestPlaced = 0;
+  S.classes.forEach(function(c){ var g = best.grid[c.id] || {}; bestPlaced += Object.keys(g).length; });
+  if(curConf === 0 && curPlaced >= bestPlaced){
+    var mv = 0, g2 = 0;
+    while(g2++ < 4){ var m2 = polishFairness(1); mv += m2; if(!m2) break; }
+    return {placed: curPlaced, total: requiredCount(), kept:true, polished:mv};
+  }
+  var fresh = {};
+  S.classes.forEach(function(c){ var g = best.grid[c.id]; if(g && Object.keys(g).length) fresh[c.id] = g; });
+  S.grid = fresh;
+  var mv2 = 0, g3 = 0;
+  while(g3++ < 4){ var m3 = polishFairness(1); mv2 += m3; if(!m3) break; }
+  save();
+  return {placed: placedCount(), total: requiredCount(), polished:mv2};
+}
+
+/* ================= العرض ================= */
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+}
+function render(){
+  var v = UI.view, html = '';
+  if(v === 'home') html = viewHome();
+  else if(v === 'grid') html = viewGrid();
+  else if(v === 'classes') html = viewClasses();
+  else if(v === 'teachers') html = viewTeachers();
+  else if(v === 'subjects') html = viewSubjects();
+  else if(v === 'calendar') html = viewCalendar();
+  else if(v === 'print') html = viewPrint();
+  else if(v === 'subs') html = viewSubs();
+  else if(v === 'backup') html = viewBackup();
+  else html = viewHome();
+  html += UI.sheet ? sheetHTML() : '';
+  document.getElementById('app').innerHTML = html;
+}
+function topBar(title, sub){
+  return '<div class="top">' +
+    (UI.view === 'home' ? '' : '<button class="back" onclick="go(\'home\')">›</button>') +
+    '<div><div class="name">' + title + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div></div>';
+}
+function go(v){ UI.view = v; UI.sheet = null; render(); window.scrollTo(0,0); }
+
+/* ---------- البداية ---------- */
+function viewHome(){
+  var sch = S.school || {};
+  var placed = placedCount(), req = requiredCount(), conf = conflicts().length;
+  var h = '<div class="top"><div><div class="name">' + esc(sch.name || 'جدولى') + '</div>' +
+    '<div class="sub">' + esc(sch.year || '') + (sch.principal ? ' · ' + esc(sch.principal) : '') + '</div></div></div>';
+  h += '<main><div class="tiles">';
+  h += '<button class="tile wide" onclick="go(\'grid\')"><span class="g">▦</span><span class="t">الجدول</span>' +
+       '<span class="s">' + placed + ' من ' + req + ' حصة' + (conf ? ' · ' + conf + ' تعارض' : '') + '</span></button>';
+  h += '<button class="tile teal" onclick="go(\'classes\')"><span class="g">◫</span><span class="t">الفصول</span><span class="s">' + S.classes.length + ' فصل</span></button>';
+  h += '<button class="tile teal" onclick="go(\'teachers\')"><span class="g">☺</span><span class="t">المدرسون</span><span class="s">' + S.teachers.length + ' مدرس</span></button>';
+  h += '<button class="tile gold" onclick="go(\'subjects\')"><span class="g">✎</span><span class="t">المواد</span><span class="s">' + S.subjects.length + ' مادة · ' + S.subjects.reduce(function(a,x){ return a + (+x.per||0); },0) + ' حصة</span></button>';
+  h += '<button class="tile" onclick="go(\'calendar\')"><span class="g">◷</span><span class="t">الأيام والمواعيد</span><span class="s">' + activeDays().length + ' أيام</span></button>';
+  h += '<button class="tile" onclick="go(\'print\')"><span class="g">⎙</span><span class="t">الطباعة</span><span class="s">جداول الفصول والمدرسين</span></button>';
+  h += '<button class="tile clay" onclick="go(\'subs\')"><span class="g">⇄</span><span class="t">البدائل</span><span class="s">مين يغطى الغايب</span></button>';
+  h += '<button class="tile" onclick="go(\'backup\')"><span class="g">⤓</span><span class="t">النسخة الاحتياطية</span><span class="s">تصدير واستيراد</span></button>';
+  h += '</div></main>';
+  return h;
+}
+
+/* ---------- الجدول ---------- */
+function viewGrid(){
+  if(UI.mode === 'class' && !cls(UI.ref)) UI.ref = S.classes.length ? S.classes[0].id : null;
+  if(UI.mode === 'teacher' && !tch(UI.ref)) UI.ref = S.teachers.length ? S.teachers[0].id : null;
+  var placed = placedCount(), req = requiredCount(), conf = conflicts();
+  var h = topBar('الجدول', placed + ' من ' + req + ' حصة' + (req>placed ? ' · فاضل ' + (req-placed) : ''));
+  h += '<main>';
+  h += '<div class="seg"><button class="' + (UI.mode==='class'?'on':'') + '" onclick="setMode(\'class\')">فصل</button>' +
+       '<button class="' + (UI.mode==='teacher'?'on':'') + '" onclick="setMode(\'teacher\')">مدرس</button></div>';
+  var list = UI.mode === 'class' ? S.classes : S.teachers;
+  h += '<div class="chips">' + list.map(function(x){
+    return '<button class="chip ' + (UI.ref===x.id?'on':'') + '" onclick="setRef(\'' + x.id + '\')">' + esc(x.name) + '</button>';
+  }).join('') + '</div>';
+
+  h += '<div class="stats">' +
+    '<div class="stat ok"><b>' + placed + '</b><small>موزّعة</small></div>' +
+    '<div class="stat"><b>' + req + '</b><small>مطلوبة</small></div>' +
+    '<div class="stat ' + (req-placed>0?'gold':'') + '"><b>' + Math.max(0, req-placed) + '</b><small>فاضلة</small></div>' +
+    '<div class="stat ' + (conf.length?'bad':'') + '"><b>' + conf.length + '</b><small>تعارض</small></div></div>';
+
+  if(placed < req || conf.length){
+    h += '<div class="block"><div class="muted">' + (placed<req ? 'فيه ' + (req-placed) + ' حصة محتاجة مكان.' : '') +
+      (conf.length ? ' فيه ' + conf.length + ' تعارض.' : '') + ' دوس الزرار وهو يعيد التوزيع، والحصص المثبتة بتفضل زى ما هى.</div>' +
+      '<div class="mt"><button class="btn pri wide" onclick="doGenerate()">وزّع الحصص</button></div></div>';
+  }
+
+  h += '<div class="chips"><button class="chip ' + (UI.day===''?'on':'') + '" onclick="setDay(\'\')">كل الأسبوع</button>' +
+    activeDays().map(function(d){ return '<button class="chip ' + (UI.day===d.id?'on':'') + '" onclick="setDay(\'' + d.id + '\')">' + esc(d.name) + '</button>'; }).join('') + '</div>';
+
+  if(UI.day){
+    h += UI.mode === 'class' ? dayList(UI.ref, UI.day) : dayListTeacher(UI.ref, UI.day);
+  } else {
+    h += UI.mode === 'class' ? classTable(UI.ref) : teacherTable(UI.ref);
+  }
+  h += '<div class="muted mt">دوس على أى حصة تغيّر المادة أو المدرس، أو تثبّتها.</div></main>';
+  return h;
+}
+function setMode(m){ UI.mode = m; UI.ref = null; render(); }
+function setRef(id){ UI.ref = id; render(); }
+function setDay(d){ UI.day = d; render(); }
+function tableHead(){
+  return '<thead><tr><th class="day">اليوم</th>' + pIdx().map(function(pi,i){
+    return '<th>' + (i+1) + '<small>' + esc(S.periods[pi].s) + '</small></th>';
+  }).join('') + '</tr></thead>';
+}
+function classTable(cid){
+  if(!cid) return '<div class="block">ضيف فصل من «الفصول».</div>';
+  var ps = pIdx(), days = activeDays();
+  if(UI.day) days = days.filter(function(d){ return d.id === UI.day; });
+  var h = '<div class="ttwrap"><table class="tt">' + tableHead() + '<tbody>';
+  days.forEach(function(d){
+    var lim = dayLen(d.id);
+    h += '<tr><th class="day">' + esc(d.name) + '</th>';
+    ps.forEach(function(pi, i){
+      if(i >= lim){ h += '<td class="cell" style="background:#fcfaf6"></td>'; return; }
+      var v = cellAt(cid, d.id, pi);
+      h += '<td class="cell' + (v && v.pin ? ' pin' : '') + '" onclick="openCell(\'' + cid + '\',\'' + d.id + '\',' + pi + ')">' +
+        (v ? '<div class="s">' + esc(shortSub(v.s)) + '</div><div class="t">' + esc(short(tchName(v.t))) +
+              (v.t2 ? ' / ' + esc(short(tchName(v.t2))) : '') + '</div>' : '') + '</td>';
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function teacherTable(tid){
+  if(!tid) return '<div class="block">ضيف مدرس من «المدرسون».</div>';
+  var ps = pIdx(), days = activeDays();
+  if(UI.day) days = days.filter(function(d){ return d.id === UI.day; });
+  var h = '<div class="ttwrap"><table class="tt">' + tableHead() + '<tbody>';
+  days.forEach(function(d){
+    var lim = dayLen(d.id);
+    h += '<tr><th class="day">' + esc(d.name) + '</th>';
+    ps.forEach(function(pi, i){
+      if(i >= lim){ h += '<td class="cell" style="background:#fcfaf6"></td>'; return; }
+      var found = null;
+      S.classes.forEach(function(c){ var v = cellAt(c.id, d.id, pi); if(v && (v.t===tid || v.t2===tid)) found = {c:c.id, s:v.s}; });
+      h += '<td class="cell">' + (found ? '<div class="s">' + esc(clsName(found.c)) + '</div><div class="t">' + esc(shortSub(found.s)) + '</div>' : '') + '</td>';
+    });
+    h += '</tr>';
+  });
+  var hours = 0;
+  S.classes.forEach(function(c){ var g = S.grid[c.id]||{}; for(var k in g){ var v = g[k]; if(v && (v.t===tid||v.t2===tid)) hours++; } });
+  return h + '</tbody></table></div><div class="chips mt"><span class="chip on">' + hours + ' حصة فى الأسبوع</span></div>';
+}
+function dayList(cid, day){
+  if(!cid) return '<div class="block">ضيف فصل من «الفصول».</div>';
+  var ps = pIdx(), lim = dayLen(day), h = '<div class="block" style="padding:8px">';
+  ps.forEach(function(pi, i){
+    if(i >= lim) return;
+    var v = cellAt(cid, day, pi);
+    h += '<button class="srow" style="grid-template-columns:44px 1fr;background:none;border:0;width:100%;text-align:right;padding:9px 6px;border-bottom:1px solid #f1ece2"' +
+      ' onclick="openCell(\'' + cid + '\',\'' + day + '\',' + pi + ')">' +
+      '<span class="chip" style="justify-self:center;padding:5px 9px">' + (i+1) + '</span>' +
+      '<span><b>' + (v ? esc(shortSub(v.s)) : '— فاضية —') + '</b>' +
+      (v && v.t ? '<br><small class="muted">' + esc(short(tchName(v.t))) + (v.t2 ? ' / ' + esc(short(tchName(v.t2))) : '') + '</small>' : '') +
+      '</span></button>';
+  });
+  return h + '</div>';
+}
+function dayListTeacher(tid, day){
+  if(!tid) return '<div class="block">ضيف مدرس من «المدرسون».</div>';
+  var ps = pIdx(), lim = dayLen(day), h = '<div class="block" style="padding:8px">';
+  ps.forEach(function(pi, i){
+    if(i >= lim) return;
+    var found = null;
+    S.classes.forEach(function(c){ var v = cellAt(c.id, day, pi); if(v && (v.t===tid || v.t2===tid)) found = {c:c.id, s:v.s}; });
+    h += '<div class="srow" style="grid-template-columns:44px 1fr;padding:9px 6px;border-bottom:1px solid #f1ece2">' +
+      '<span class="chip" style="justify-self:center;padding:5px 9px">' + (i+1) + '</span>' +
+      '<span><b>' + (found ? esc(clsName(found.c)) + ' — ' + esc(shortSub(found.s)) : '— فاضى —') + '</b></span></div>';
+  });
+  return h + '</div>';
+}
+function short(n){ return n ? n.replace(/^أ\s*\/\s*/, '').replace(/^م\s*\/\s*/, '') : ''; }
+function shortSub(id){
+  var su = subj(id); if(!su) return '—';
+  var n = su.name || '';
+  if(/لغة ثانية/.test(n)) return 'لغة ثانية';
+  if(n.length > 13){
+    var w = n.split(/\s+/);
+    return w.slice(0, 2).join(' ');
+  }
+  return n;
+}
+
+/* ---------- تعديل حصة ---------- */
+function openCell(cid, day, pi){ UI.sheet = {kind:'cell', cid:cid, day:day, pi:pi}; render(); }
+function closeSheet(){ UI.sheet = null; render(); }
+function sheetHTML(){
+  var s = UI.sheet;
+  var wrap = function(inner, title, sub){
+    return '<div class="sheet" onclick="closeSheet()"><div class="in" onclick="event.stopPropagation()">' +
+      '<button class="x" onclick="closeSheet()">✕</button><h3>' + title + '</h3>' +
+      (sub ? '<div class="muted">' + sub + '</div>' : '') + inner + '</div></div>';
+  };
+  if(s.kind === 'cell'){
+    var v = cellAt(s.cid, s.day, s.pi) || {};
+    var h = '<div class="muted mt">' + esc(clsName(s.cid)) + ' · ' + esc(dayName(s.day)) + ' · حصة ' + (pIdx().indexOf(s.pi)+1) + '</div>';
+    h += '<div class="f">المادة</div><div class="chips">';
+    S.subjects.forEach(function(su){
+      h += '<button class="chip ' + (v.s===su.id?'on':'') + '" onclick="pickSubject(\'' + su.id + '\')">' + esc(su.name) + '</button>';
+    });
+    h += '</div>';
+    if(v.s){
+      var ts = S.teachers.filter(function(t){ return t.sub === v.s; });
+      if(ts.length){
+        h += '<div class="f">المدرس</div><div class="chips">';
+        ts.forEach(function(t){ h += '<button class="chip ' + (v.t===t.id?'on':'') + '" onclick="pickTeacher(\'' + t.id + '\')">' + esc(t.name) + '</button>'; });
+        h += '</div>';
+        var su = subj(v.s);
+        if(su && su.split){
+          h += '<div class="f">النص التانى مع</div><div class="chips">';
+          ts.forEach(function(t){ h += '<button class="chip ' + (v.t2===t.id?'on':'') + '" onclick="pickTeacher2(\'' + t.id + '\')">' + esc(t.name) + '</button>'; });
+          h += '</div>';
+        }
+      }
+    }
+    h += '<div class="row mt"><button class="btn ' + (v.pin?'gold':'ghost') + '" onclick="togglePin()">' + (v.pin?'شيل التثبيت':'ثبّت الحصة') + '</button>' +
+         '<button class="btn dgr" onclick="clearCell()">امسح</button></div>';
+    return wrap(h, 'تعديل الحصة');
+  }
+  return '';
+}
+function pickSubject(sid){
+  var s = UI.sheet, v = cellAt(s.cid, s.day, s.pi) || {};
+  var ts = S.teachers.filter(function(t){ return t.sub === sid && teacherClasses(t).indexOf(s.cid) >= 0; });
+  var su = subj(sid);
+  var t = (v.s === sid && v.t) ? v.t : (ts[0] ? ts[0].id : null);
+  var t2 = null;
+  if(su && su.split && ts.length > 1) t2 = ts[1].id;
+  setCell(s.cid, s.day, s.pi, {s:sid, t:t, t2:t2, pin:v.pin||0});
+  save(); render();
+}
+function pickTeacher(tid){ var s = UI.sheet, v = cellAt(s.cid, s.day, s.pi); if(!v) return; v.t = tid; save(); render(); }
+function pickTeacher2(tid){ var s = UI.sheet, v = cellAt(s.cid, s.day, s.pi); if(!v) return; v.t2 = (v.t2===tid?null:tid); save(); render(); }
+function togglePin(){ var s = UI.sheet, v = cellAt(s.cid, s.day, s.pi); if(!v) return; v.pin = v.pin?0:1; save(); render(); }
+function clearCell(){ var s = UI.sheet; setCell(s.cid, s.day, s.pi, null); save(); render(); }
+function doGenerate(){
+  var r = generate();
+  render();
+  toast('وزّعت ' + r.placed + ' من ' + r.total + ' حصة' + (r.placed < r.total ? ' — فاضل ' + (r.total-r.placed) : ''));
+}
+
+/* ---------- الفصول ---------- */
+function viewClasses(){
+  var h = topBar('الفصول', S.classes.length + ' فصل');
+  h += '<main><div class="block">';
+  S.classes.forEach(function(c, i){
+    var filled = Object.keys(S.grid[c.id]||{}).length;
+    h += '<div class="srow" style="grid-template-columns:1fr 76px 40px">' +
+      '<input class="i" value="' + esc(c.name) + '" onchange="renameClass(' + i + ',this.value)">' +
+      '<span class="chip" style="justify-self:center">' + filled + '/' + classTotal(c.id) + '</span>' +
+      '<button class="x" onclick="delClass(' + i + ')">✕</button></div>';
+  });
+  h += '<div class="row mt"><input class="i" id="newClass" placeholder="اسم الفصل" style="flex:1">' +
+       '<button class="btn sm pri" onclick="addClass()">ضيف</button></div>';
+  h += '<div class="row mt"><button class="btn ghost sm" onclick="addClasses(\'1\')">+ 1A–1G</button>' +
+       '<button class="btn ghost sm" onclick="addClasses(\'2\')">+ 2A–2G</button></div>';
+  h += '</div></main>';
+  return h;
+}
+function renameClass(i, v){ S.classes[i].name = v; save(); }
+function addClass(){
+  var el = document.getElementById('newClass'), n = (el.value||'').trim();
+  if(!n) return toast('اكتب اسم الفصل');
+  S.classes.push({id:'c'+Date.now().toString(36), name:n}); save(); render();
+}
+function addClasses(prefix){
+  ['A','B','C','D','E','F','G'].forEach(function(x){
+    var nm = prefix + x;
+    if(!S.classes.filter(function(c){ return c.name === nm; }).length)
+      S.classes.push({id:'c'+Math.random().toString(36).slice(2,8), name:nm});
+  });
+  save(); render();
+}
+function delClass(i){
+  var c = S.classes[i];
+  if(!confirm('تحذف الفصل ' + c.name + '؟')) return;
+  S.classes.splice(i,1); delete S.grid[c.id];
+  if(UI.ref === c.id) UI.ref = null;
+  save(); render();
+}
+
+/* ---------- المدرسون ---------- */
+function viewTeachers(){
+  var h = topBar('المدرسون', S.teachers.length + ' مدرس');
+  h += '<main><div class="block"><div class="muted">اسم المدرس ومادته بس. البرنامج بيوزّع عليه الفصول، وتقدر تغيّرها بإيدك بالضغط على اسم الفصل.</div></div>';
+  S.teachers.forEach(function(t, i){
+    var tc = teacherClasses(t);
+    h += '<div class="block"><div class="row"><input class="i" style="flex:1" value="' + esc(t.name) + '" onchange="setTeacher(' + i + ',\'name\',this.value)">' +
+      '<button class="btn sm dgr" onclick="delTeacher(' + i + ')">✕</button></div>' +
+      '<label class="f">المادة</label><select class="i" onchange="setTeacher(' + i + ',\'sub\',this.value)">' +
+      '<option value="">— اختار —</option>' +
+      S.subjects.map(function(su){ return '<option value="' + su.id + '"' + (t.sub===su.id?' selected':'') + '>' + esc(su.name) + '</option>'; }).join('') + '</select>' +
+      '<div class="row mt"><span class="chip ' + ((t.classes||[]).length?'':'auto') + '">' + ((t.classes||[]).length?'فصول محددة':'تلقائى') + '</span>' +
+      '<span class="muted">' + tc.length + ' فصل · ' + teacherHours(t) + ' حصة</span></div>' +
+      '<div class="chips">' + S.classes.map(function(c){
+        return '<button class="chip ' + (tc.indexOf(c.id)>=0?'on':'') + '" onclick="toggleTeacherClass(' + i + ',\'' + c.id + '\')">' + esc(c.name) + '</button>';
+      }).join('') + '</div></div>';
+  });
+  h += '<div class="block"><div class="row"><input class="i" id="newTeacher" placeholder="اسم المدرس" style="flex:1">' +
+       '<button class="btn sm pri" onclick="addTeacher()">ضيف</button></div></div></main>';
+  return h;
+}
+function setTeacher(i,k,v){ S.teachers[i][k] = v; save(); }
+function addTeacher(){
+  var el = document.getElementById('newTeacher'), n = (el.value||'').trim();
+  if(!n) return toast('اكتب اسم المدرس');
+  S.teachers.push({id:'t'+Date.now().toString(36), name:n, sub:'', classes:[], maxWeek:0}); save(); render();
+}
+function delTeacher(i){
+  var t = S.teachers[i];
+  if(!confirm('تحذف المدرس ' + t.name + '؟')) return;
+  S.teachers.splice(i,1); save(); render();
+}
+function toggleTeacherClass(i, cid){
+  var t = S.teachers[i];
+  if(!(t.classes||[]).length) t.classes = teacherClasses(t).slice();
+  var k = t.classes.indexOf(cid);
+  if(k >= 0) t.classes.splice(k,1); else t.classes.push(cid);
+  save(); render();
+}
+
+/* ---------- المواد ---------- */
+function viewSubjects(){
+  var tot = S.subjects.reduce(function(a,x){ return a + (+x.per||0); },0);
+  var cap = activeDays().reduce(function(a,d){ return a + dayLen(d.id); },0);
+  var h = topBar('المواد', tot + ' حصة للفصل من ' + cap);
+  h += '<main><div class="block">';
+  S.subjects.forEach(function(su, i){
+    h += '<div class="srow" style="grid-template-columns:1fr 66px 40px">' +
+      '<input class="i" value="' + esc(su.name) + '" onchange="setSubj(' + i + ',\'name\',this.value)">' +
+      '<input class="i" type="number" min="0" value="' + (+su.per||0) + '" onchange="setSubj(' + i + ',\'per\',this.value)">' +
+      '<button class="x" onclick="delSubj(' + i + ')">✕</button></div>';
+    h += '<div class="chips" style="margin:0 0 10px 0"><button class="chip ' + (su.split?'on':'') + '" onclick="toggleSplit(' + i + ')">' +
+      (su.split ? '✓ فصل مقسوم على مدرسين' : 'فصل مقسوم على مدرسين؟') + '</button></div>';
+  });
+  h += '<div class="row mt"><input class="i" id="newSubj" placeholder="اسم المادة" style="flex:1">' +
+       '<button class="btn sm pri" onclick="addSubj()">ضيف</button></div>';
+  h += '</div></main>';
+  return h;
+}
+function setSubj(i,k,v){ S.subjects[i][k] = (k==='per') ? Math.max(0, +v||0) : v; save(); }
+function toggleSplit(i){ S.subjects[i].split = !S.subjects[i].split; save(); render(); }
+function addSubj(){
+  var el = document.getElementById('newSubj'), n = (el.value||'').trim();
+  if(!n) return toast('اكتب اسم المادة');
+  S.subjects.push({id:'s'+Date.now().toString(36), name:n, per:1, split:false}); save(); render();
+}
+function delSubj(i){
+  var su = S.subjects[i];
+  if(!confirm('تحذف مادة ' + su.name + '؟')) return;
+  S.subjects.splice(i,1); save(); render();
+}
+
+/* ---------- الأيام والمواعيد ---------- */
+function viewCalendar(){
+  var h = topBar('الأيام والمواعيد', activeDays().length + ' أيام · ' + pIdx().length + ' حصة');
+  h += '<main><div class="block"><h3>أيام الأسبوع</h3><div class="chips">';
+  S.days.forEach(function(d){ h += '<button class="chip ' + (d.on?'on':'') + '" onclick="toggleDay(\'' + d.id + '\')">' + esc(d.name) + '</button>'; });
+  h += '</div><h3 class="mt">عدد حصص كل يوم</h3><div class="chips">';
+  activeDays().forEach(function(d){
+    h += '<span class="chip">' + esc(d.name) + ' <b>' + dayLen(d.id) + '</b> ' +
+      '<button class="btn sm" style="padding:0 8px" onclick="bumpDay(\'' + d.id + '\',1)">+</button>' +
+      '<button class="btn sm" style="padding:0 8px" onclick="bumpDay(\'' + d.id + '\',-1)">−</button></span>';
+  });
+  h += '</div></div><div class="block"><h3>مواعيد الحصص</h3>';
+  S.periods.forEach(function(p, i){
+    if(p.brk){
+      h += '<div class="srow" style="grid-template-columns:1fr auto"><span class="chip auto">فسحة</span>' +
+        '<button class="btn sm ghost" onclick="setBreak(' + i + ',0)">شيلها</button></div>';
+    } else {
+      h += '<div class="srow" style="grid-template-columns:1fr 1fr 80px">' +
+        '<input class="i" value="' + esc(p.s) + '" onchange="setPeriod(' + i + ',\'s\',this.value)">' +
+        '<input class="i" value="' + esc(p.e) + '" onchange="setPeriod(' + i + ',\'e\',this.value)">' +
+        '<button class="btn sm ghost" onclick="setBreak(' + i + ',1)">فسحة</button></div>';
+    }
+  });
+  h += '<div class="row mt"><button class="btn ghost sm" onclick="addPeriod()">+ حصة</button>' +
+       '<button class="btn ghost sm" onclick="addBreak()">+ فسحة</button></div></div></main>';
+  return h;
+}
+function toggleDay(id){ var d = byId(S.days,id); if(!d) return; d.on = !d.on; save(); render(); }
+function bumpDay(id, delta){
+  if(!S.dayLen) S.dayLen = {};
+  var max = pIdx().length;
+  S.dayLen[id] = Math.max(0, Math.min(max, dayLen(id) + delta));
+  save(); render();
+}
+function setPeriod(i,k,v){ S.periods[i][k] = v; save(); }
+function setBreak(i,v){ S.periods[i].brk = !!v; save(); render(); }
+function addPeriod(){ var last = S.periods[S.periods.length-1]; S.periods.push({s:last?last.e:'08:00', e:last?last.e:'08:45', brk:false}); save(); render(); }
+function addBreak(){ S.periods.push({s:'', e:'', brk:true}); save(); render(); }
+
+/* ---------- الطباعة ---------- */
+function viewPrint(){
+  var h = topBar('الطباعة', 'A4 بالعرض · صفحة لكل فصل أو مدرس');
+  h += '<main><div class="block"><div class="row">' +
+    '<button class="btn pri" onclick="doPrint(\'classes\')">كل الفصول</button>' +
+    '<button class="btn ghost" onclick="doPrint(\'teachers\')">كل المدرسين</button>' +
+    '<button class="btn ghost" onclick="doPrint(\'one-class\')">الفصل المفتوح</button></div>' +
+    '<div class="muted mt">من نافذة الطباعة اختار «حفظ كـ PDF» لو عايز ملف.</div></div></main>';
+  return h;
+}
+function doPrint(kind){
+  var ps = pIdx(), days = activeDays();
+  var cols = ps.map(function(pi,i){ return 'حصة ' + (i+1) + ' (' + S.periods[pi].s + ')'; });
+  var school = (S.school.name||'') + ' — ' + (S.school.year||'');
+  var html = '';
+  var tableHead = '<thead><tr><th>اليوم</th>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead>';
+  if(kind === 'teachers'){
+    S.teachers.forEach(function(t){
+      var rows = days.map(function(d){
+        return {name:d.name, cells: ps.map(function(pi,i){
+          if(i >= dayLen(d.id)) return null;
+          var found = null;
+          S.classes.forEach(function(c){ var v = cellAt(c.id, d.id, pi); if(v && (v.t===t.id || v.t2===t.id)) found = {s:v.s, c:c.id}; });
+          return found;
+        })};
+      });
+      html += '<div class="psheet"><h2>جدول المدرس: ' + esc(t.name) + '</h2><div class="psub">' + esc(school) + '</div><table class="ptab">' + tableHead + '<tbody>';
+      rows.forEach(function(r){
+        html += '<tr><th>' + esc(r.name) + '</th>' + r.cells.map(function(v){
+          return '<td>' + (v ? '<b>' + esc(subjName(v.s)) + '</b><small>' + esc(clsName(v.c)) + '</small>' : '') + '</td>';
+        }).join('') + '</tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+  } else {
+    var list = kind === 'one-class' ? [cls(UI.ref)].filter(Boolean) : S.classes;
+    list.forEach(function(c){
+      var rows = days.map(function(d){
+        return {name:d.name, cells: ps.map(function(pi,i){ return (i < dayLen(d.id)) ? cellAt(c.id, d.id, pi) : null; })};
+      });
+      html += '<div class="psheet"><h2>جدول الفصل ' + esc(c.name) + '</h2><div class="psub">' + esc(school) + '</div><table class="ptab">' + tableHead + '<tbody>';
+      rows.forEach(function(r){
+        html += '<tr><th>' + esc(r.name) + '</th>' + r.cells.map(function(v){
+          return '<td>' + (v ? '<b>' + esc(subjName(v.s)) + '</b><small>' + esc(short(tchName(v.t))) + (v.t2 ? ' / ' + esc(short(tchName(v.t2))) : '') + '</small>' : '') + '</td>';
+        }).join('') + '</tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+  }
+  var area = document.getElementById('printArea');
+  if(!area){ area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+  area.innerHTML = html;
+  setTimeout(function(){ window.print(); }, 150);
+}
+
+/* ---------- البدائل ---------- */
+function viewSubs(){
+  var h = topBar('البدائل', 'اختار اليوم والمدرس الغايب');
+  h += '<main><div class="block"><div class="f">اليوم</div><div class="chips">' +
+    activeDays().map(function(d){ return '<button class="chip ' + (UI.dayPick===d.id?'on':'') + '" onclick="setDayPick(\'' + d.id + '\')">' + esc(d.name) + '</button>'; }).join('') +
+    '</div><div class="f">المدرس الغايب</div><div class="chips">' +
+    S.teachers.map(function(t){ return '<button class="chip ' + (UI.absent===t.id?'on':'') + '" onclick="setAbsent(\'' + t.id + '\')">' + esc(t.name) + '</button>'; }).join('') +
+    '</div></div><div id="subsBox">' + subsHTML() + '</div></main>';
+  return h;
+}
+function setDayPick(d){ UI.dayPick = d; render(); }
+function setAbsent(t){ UI.absent = (UI.absent===t ? null : t); render(); }
+function subsHTML(){
+  if(!UI.absent) return '<div class="block muted">اختار مدرس غايب عشان تشوف مين يغطيه.</div>';
+  var day = UI.dayPick || (activeDays()[0]||{}).id;
+  if(!day) return '';
+  var rows = [];
+  S.classes.forEach(function(c){
+    var g = S.grid[c.id] || {};
+    for(var k in g){
+      var v = g[k];
+      if(!v || k.indexOf(day+'|') !== 0) continue;
+      if(v.t !== UI.absent && v.t2 !== UI.absent) continue;
+      var pi = +k.split('|')[1];
+      var busy = {};
+      S.classes.forEach(function(cc){
+        var vv = cellAt(cc.id, day, pi);
+        if(vv){ if(vv.t) busy[vv.t] = 1; if(vv.t2) busy[vv.t2] = 1; }
+      });
+      var sameSub = S.teachers.filter(function(t){ return t.id !== UI.absent && !busy[t.id] && t.sub === v.s; });
+      var anyFree = S.teachers.filter(function(t){ return t.id !== UI.absent && !busy[t.id]; });
+      rows.push({c:c, pi:pi, s:v.s, cand: sameSub[0] || anyFree[0] || null, same: !!sameSub[0]});
+    }
+  });
+  if(!rows.length) return '<div class="block muted">المدرس ده مش عليه حصص فى اليوم دا.</div>';
+  rows.sort(function(a,b){ return a.pi - b.pi; });
+  var h = '<div class="block"><div class="muted">' + rows.length + ' حصة محتاجة تغطية</div>';
+  rows.forEach(function(r){
+    h += '<div class="tcard"><div class="row spread"><b>حصة ' + (pIdx().indexOf(r.pi)+1) + ' · ' + esc(clsName(r.c.id)) + '</b>' +
+      '<span class="chip ' + (r.same?'auto':'') + '">' + esc(r.cand ? r.cand.name : 'مفيش بديل') + '</span></div>' +
+      '<div class="muted">' + esc(subjName(r.s)) + (r.same ? ' · نفس المادة' : ' · أقرب فاضى') + '</div></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- النسخة الاحتياطية ---------- */
+function viewBackup(){
+  var h = topBar('النسخة الاحتياطية', 'البيانات محفوظة على التليفون');
+  h += '<main><div class="block"><div class="muted">صدّر ملف واحفظه أو ابعته لنفسك، وتقدر ترجّعه فى أى وقت أو على جهاز تانى.</div>' +
+    '<div class="mt"><button class="btn pri wide" onclick="exportBackup()">تصدير نسخة</button></div>' +
+    '<div class="mt"><button class="btn ghost wide" onclick="document.getElementById(\'impf\').click()">استيراد نسخة</button></div>' +
+    '<input id="impf" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">' +
+    (function(){ try{ return localStorage.getItem(KEY_BAK) ? '<div class="mt"><button class="btn ghost wide" onclick="restoreBackupKey()">استرجاع آخر نسخة محفوظة</button></div>' : ''; }catch(e){ return ''; } })() + '</div>' +
+    '<div class="block"><h3>الرجوع للأصل</h3><div class="muted">يرجّع البيانات اللى اتبنت عليها النسخة (المدرسة والفصول والمدرسين والجدول).</div>' +
+    '<div class="mt"><button class="btn dgr wide" onclick="resetAll()">مسح وإرجاع الأصل</button></div></div></main>';
+  return h;
+}
+function restoreBackupKey(){
+  try{
+    var raw = localStorage.getItem(KEY_BAK);
+    if(!raw) return toast('مفيش نسخة محفوظة');
+    var o = JSON.parse(raw);
+    if(!o || !o.classes) return toast('النسخة المحفوظة مش سليمة');
+    if(!confirm('هرجّع آخر نسخة محفوظة بدل الحالية. أكمّل؟')) return;
+    S = fillMissing(o); save(); render(); toast('رجعت النسخة المحفوظة');
+  }catch(e){ toast('مش قادر أرجّع النسخة'); }
+}
+
+function exportBackup(){
+  var data = JSON.stringify({app:'gadwal', v:3, at:new Date().toISOString(), data:S});
+  var blob = new Blob([data], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'جدول-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('اتصدّرت النسخة');
+}
+function importBackup(inp){
+  var f = inp.files && inp.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var o = JSON.parse(rd.result), d = o.data || o;
+      if(!d || !d.classes) throw new Error('bad');
+      if(!confirm('هيتم استبدال البيانات الحالية بالنسخة اللى فى الملف. أكمّل؟')) return;
+      S = d; save(); UI.sheet = null; render(); toast('اتقرأت النسخة');
+    }catch(e){ toast('الملف مش نسخة صحيحة'); }
+  };
+  rd.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('هيتم مسح كل حاجة والرجوع للبيانات الأصلية. أكمّل؟')) return;
+  S = JSON.parse(JSON.stringify(SEED)); save(); render(); toast('رجعت للبيانات الأصلية');
+}
+
+/* ---------- تشغيل ---------- */
+S = loadState();
+/* نسخة أمان من المحفوظ قبل أى تعديل فى الجلسة دى */
+try{
+  var rawNow = localStorage.getItem(KEY);
+  if(rawNow && rawNow !== 'null' && !localStorage.getItem(KEY_BAK)) localStorage.setItem(KEY_BAK, rawNow);
+}catch(e){}
+render();
+
+</script>
+</body>
+</html>
